@@ -88,6 +88,7 @@
       <tr><td><code>「こんにちは」</code></td><td>a string (文字列); <code>+</code> joins strings</td></tr>
       <tr><td><code>真　偽</code></td><td>true, false (真偽)</td></tr>
       <tr><td><code>1 と 2 と 3</code></td><td>a list</td></tr>
+      <tr><td><code>404 だけ</code></td><td>a list of one</td></tr>
       <tr><td><code>空</code></td><td>the empty list</td></tr>
       <tr><td><code>税率 とは 0.1 です</code></td><td>give a value a name</td></tr>
       <tr><td><code># …</code></td><td>a comment (<code>＃</code> and <code>※</code> too)</td></tr>
@@ -149,8 +150,10 @@
       <tr><td><code>図形 とは 半径 の 円 か 幅 と 高 の 長方形 です</code></td><td>a type with two shapes</td></tr>
       <tr><td><code>5 の 円</code></td><td>make one</td></tr>
       <tr><td><code>人 とは 名前 は 文字列 で 年 は 数 の 組</code></td><td>a record type</td></tr>
+      <tr><td><code>人 とは 名前 （文字列） と 年 （数） の 組</code></td><td>the same, types in parentheses</td></tr>
       <tr><td><code>名前 は 「太郎」 で 年 は 20 の 人</code></td><td>make a record</td></tr>
       <tr><td><code>太郎 の 年</code></td><td>read a field</td></tr>
+      <tr><td><code>時間 とは 秒 （符号付き64） と ナノ秒 （符号なし32） の C構造体</code></td><td>a C struct, passed to C functions by value</td></tr>
     </tbody>
   </table></div>
 
@@ -179,6 +182,7 @@
       <tr><td><code>「数学」 を 読み込む</code></td><td>load 数学.suru; call its names as <code>数学内の…</code></td></tr>
       <tr><td><code>3 と 1 と 2 を 整列する</code></td><td>sort (標準)</td></tr>
       <tr><td><code>「a,b,c」 を 「,」 で 分割する</code></td><td>split (標準)</td></tr>
+      <tr><td><code>仕様 とは 以下の【JSON物】です</code> … <code>以上です</code></td><td>a JSON object, one <code>名前 は 値</code> per line (「JSON」)</td></tr>
       <tr><td><code>x と y は 非公開とする</code></td><td>at the end of a file: keep names private</td></tr>
     </tbody>
   </table></div>

@@ -77,7 +77,7 @@
   <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
 <pre class="sh"><span class="p">$ </span>pip install suru-lang
 <span class="p">$ </span>suru --version</pre>
-<pre class="out">する 0.9.1</pre></div>
+<pre class="out">する 0.13.0</pre></div>
   <p>Save this line as <code>hello.suru</code> and run it with <code>suru hello.suru</code>.</p>
   <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>hello.suru</span></div>
 <pre class="suru">「こんにちは、世界」 を 表示する</pre>
@@ -133,7 +133,7 @@
 4
 10
 （1 と 2 と 3 と 4 と 5）</pre></div>
-  <p>The built-in <code>加算する</code> (“add”) sums a whole list. <code>追加する</code> (“append”) returns a new list, because every value in する is immutable. The empty list is <code>空</code>.</p>
+  <p>The built-in <code>加算する</code> (“add”) sums a whole list. <code>追加する</code> (“append”) returns a new list, because every value in する is immutable. The empty list is <code>空</code>, and a list of one is written <code>404 だけ</code> (“only 404”), which prints as <code>（404）</code>.</p>
 
   <h2 id="pipelines"><span class="n">05</span>Pipelines</h2>
   <p>Change the ending <code>する</code> to <code>して</code> (“and then”) and the result flows into the <code>を</code> of the next verb. Long chains read like a sentence.</p>
@@ -199,7 +199,7 @@ n を 階乗する とは n * （n - 1 を 階乗する） です
 幅 は 2 で 高 は 3 の 長方形 を 面積にする</pre>
 <pre class="out">75
 6</pre></div>
-  <p>Here a 図形 (shape) is either a 円 (circle) with a 半径 (radius) or a 長方形 (rectangle) with a 幅 (width) and 高 (height). Build values in order (<code>5 の 円</code>) or by field name (<code>幅 は 2 で 高 は 3 の 長方形</code>). If you leave a shape out of the match, the program is rejected before it runs. Records are written <code>点 とは 横 と 縦 の 組</code>, and type classes are called 性質 (“traits”).</p>
+  <p>Here a 図形 (shape) is either a 円 (circle) with a 半径 (radius) or a 長方形 (rectangle) with a 幅 (width) and 高 (height). Build values in order (<code>5 の 円</code>) or by field name (<code>幅 は 2 で 高 は 3 の 長方形</code>). If you leave a shape out of the match, the program is rejected before it runs. Records are written <code>点 とは 横 と 縦 の 組</code>; to give the fields types, write each type in parentheses after its name, as in <code>品 とは 番号 （数） と 名前 （文字列） の 組</code> (the same as <code>番号 は 数 で 名前 は 文字列 の 組</code>). Type classes are called 性質 (“traits”).</p>
 
   <h2 id="actions"><span class="n">10</span>Actions and procedures</h2>
   <p>Side effects such as <code>表示する</code> (display) and <code>入力する</code> (read a line) don’t happen when they are evaluated. They produce an <strong>action</strong> (<code>入出力動作</code>, “input/output action”), and actions at the top level are performed. To run several in order, list them one per line between <code>以下の手順です</code> (“the procedure is as follows”) and <code>以上です</code> (“that is all”). <code>… した 結果</code> (“the result of having done …”) gives a name to an action’s result. The type declaration on the first line says “an action that returns nothing” (<code>無</code>).</p>
@@ -279,7 +279,7 @@ x を y で 累乗する とは 外部の「pow」 で 小数 を 小数 で 受
 2
 こんにちは</pre></div>
   <p>For one function, write it on one line: <code>… とは 外部の「C name」 で</code>, then the argument types with the same particles as the definition, <code>受け取って</code> (“takes”), and the result type. For several, list them one per line between <code>以下は外部の関数です</code> (“the following are external functions”) and <code>以上です</code>. Use <code>以下は外部の入出力動作です</code> for functions with side effects: they become actions, run only when performed, just like <code>表示する</code>.</p>
-  <p>The C types are <code>数</code> (int64), <code>小数</code> (double), <code>整数</code> (int), <code>単精度</code> (float), <code>真偽</code>, <code>文字列</code> (char*), <code>番地</code> (a pointer), <code>バイト列</code> (bytes) and <code>無</code> (void). To pass arguments to C in another order or add constants, name them: <code>r を 読取する とは 「f」（r と 0） で 番地 を 受け取って 番地 を 返します</code>. Libraries such as SQLite, PCRE2, OpenSSL and SDL3 are wrapped this way in pure する; see the <code>suru-lang</code> repositories on GitHub.</p>
+  <p>The C types are <code>数</code> (int64), <code>小数</code> (double), <code>整数</code> (int), <code>単精度</code> (float), <code>真偽</code>, <code>文字列</code> (char*), <code>番地</code> (a pointer), <code>バイト列</code> (bytes) and <code>無</code> (void). To pass arguments to C in another order or add constants, name them: <code>r を 読取する とは 「f」（r と 0） で 番地 を 受け取って 番地 を 返します</code>. A C struct is declared like a record that ends in <code>C構造体</code>, as in <code>時間 とは 秒 （符号付き64） と ナノ秒 （符号なし32） の C構造体</code>, and external functions can take and return it by value. Libraries such as SQLite, PCRE2, OpenSSL and SDL3 are wrapped this way in pure する; see the <code>suru-lang</code> repositories on GitHub.</p>
 
   <h2 id="binaries"><span class="n">15</span>Native binaries</h2>
   <p>The same programs compile to a single native executable through LLVM. You need clang on your machine. <code>suru --翻訳</code> uses the reference compiler; <code>suruc</code>, written in Go, does the same job much faster.</p>
