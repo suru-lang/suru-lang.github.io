@@ -88,6 +88,7 @@
       <tr><td><code>「こんにちは」</code></td><td>文字列(文字列)。<code>+</code> でつなぐ</td></tr>
       <tr><td><code>真　偽</code></td><td>真と偽(真偽)</td></tr>
       <tr><td><code>1 と 2 と 3</code></td><td>リスト</td></tr>
+      <tr><td><code>404 だけ</code></td><td>1つだけのリスト</td></tr>
       <tr><td><code>空</code></td><td>空のリスト</td></tr>
       <tr><td><code>税率 とは 0.1 です</code></td><td>値に名前を付ける</td></tr>
       <tr><td><code># …</code></td><td>注釈(<code>＃</code>・<code>※</code> も)</td></tr>
@@ -149,8 +150,10 @@
       <tr><td><code>図形 とは 半径 の 円 か 幅 と 高 の 長方形 です</code></td><td>形が2つある型</td></tr>
       <tr><td><code>5 の 円</code></td><td>作る</td></tr>
       <tr><td><code>人 とは 名前 は 文字列 で 年 は 数 の 組</code></td><td>組(レコード)の型</td></tr>
+      <tr><td><code>人 とは 名前 （文字列） と 年 （数） の 組</code></td><td>同じ型。型をまるかっこに書く</td></tr>
       <tr><td><code>名前 は 「太郎」 で 年 は 20 の 人</code></td><td>組を作る</td></tr>
       <tr><td><code>太郎 の 年</code></td><td>欄を読む</td></tr>
+      <tr><td><code>時間 とは 秒 （符号付き64） と ナノ秒 （符号なし32） の C構造体</code></td><td>C の構造体。C の関数に値で渡す</td></tr>
     </tbody>
   </table></div>
 
@@ -179,6 +182,7 @@
       <tr><td><code>「数学」 を 読み込む</code></td><td>数学.suru を読み込む。中の名前は <code>数学内の…</code></td></tr>
       <tr><td><code>3 と 1 と 2 を 整列する</code></td><td>並べる(標準)</td></tr>
       <tr><td><code>「a,b,c」 を 「,」 で 分割する</code></td><td>分ける(標準)</td></tr>
+      <tr><td><code>仕様 とは 以下の【JSON物】です</code> … <code>以上です</code></td><td>JSON のオブジェクト。1行に1つ <code>名前 は 値</code>(「JSON」)</td></tr>
       <tr><td><code>x と y は 非公開とする</code></td><td>ファイルの終わりに。名前を外から見えなくする</td></tr>
     </tbody>
   </table></div>
