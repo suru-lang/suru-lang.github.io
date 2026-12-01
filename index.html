@@ -29,6 +29,7 @@
       <a href="tutorial.html">Tutorial</a>
       <a href="cheatsheet.html">Cheat sheet</a>
       <a href="testing.html">Testing</a>
+      <a href="finance.html">Finance</a>
       <a href="examples.html">Examples</a>
       <a href="ohanashi.html">Ohanashi</a>
       <a href="playground.html">Playground</a>
@@ -234,10 +235,42 @@ c を 品表示する とは 「品 」 + （c から 「番号」 を 道引数
 
 <div class="divider"></div>
 
+<section id="finance">
+  <div class="wrap split">
+    <div class="section-head">
+      <span class="num">06 / FINANCE</span>
+      <h2><span class="jp">勘定系</span>Money without rounding surprises</h2>
+      <p>Banking and accounting code needs amounts with no floating-point error and rounding written down in the code. The standard library has exact decimals (<code>「十進」</code>) with five rounding modes, yen formatting and consumption tax, interest by the day and loan schedules, half-width kana names for bank transfers, check digits for My Number and card numbers, and a tamper-evident audit log. Bank holidays come from <a href="https://github.com/suru-lang/wareki">wareki</a>, and decimals keep their digits through JSON, the databases and the O/R mapper. It needs する 0.15.0 or later.</p>
+      <div class="libs">
+        <code>十進</code><code>金額</code><code>利息</code><code>仮名</code><code>検査数字</code><code>監査</code><code>wareki/祝日</code>
+      </div>
+      <p style="margin-top:16px"><a href="finance.html">Money and accounting in する →</a></p>
+    </div>
+    <div class="window">
+      <div class="window-bar"><i></i><i></i><i></i><span>tax.suru — exact decimals and yen</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う  # 十進 = decimal
+「金額」 を 読み込んで 使う  # 金額 = money
+
+0.1 + 0.2 を 表示する
+a とは 「0.1」 を 十進にする
+b とは 「0.2」 を 十進にする
+a に b を 十進加算して 表示する  # 十進加算する = add
+値段 とは 「1980」 を 十進にする  # 値段 = price
+# 税込計算する = add tax, 円書式にする = in yen
+値段 を 標準税率 で 切捨 に 税込計算して 円書式にして 表示する</pre>
+<pre class="out">0.30000000000000004
+0.3
+2,178円</pre>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
 <section id="ros2">
   <div class="wrap split">
     <div class="section-head">
-      <span class="num">06 / ROS 2</span>
+      <span class="num">07 / ROS 2</span>
       <h2><span class="jp">ロボット</span>ROS 2 nodes in する</h2>
       <p><a href="https://github.com/suru-lang/rclsuru">rclsuru</a> is a ROS 2 client library for する. Write nodes with topics, services, actions, parameters, logging and ROS time, and they talk to rclcpp and rclpy nodes and the <code>ros2</code> tools as they are. Tested on ROS 2 Jazzy. Add it to a project with <code>kumu 追加 github.com/suru-lang/rclsuru</code> (する 0.11.0 or later). The API is documented on <a href="https://rclsuru.readthedocs.io/en/latest/">Read the Docs</a>.</p>
       <div class="libs">
@@ -273,7 +306,7 @@ data: こんにちは</pre>
 <section id="ohanashi">
   <div class="wrap split">
     <div class="section-head">
-      <span class="num">07 / OHANASHI</span>
+      <span class="num">08 / OHANASHI</span>
       <h2><span class="jp">アプリ</span>Chat with your local LLMs in the browser</h2>
       <p><a href="ohanashi.html">Ohanashi</a> (<a href="https://github.com/suru-lang/ohanashi-ollama">ohanashi-ollama</a>) is a web app for chatting in the browser with the LLMs your local <a href="https://ollama.com/">Ollama</a> runs. Its server is about 4,000 lines of する and builds into a single executable. Conversations stay in a local SQLite file and never leave your machine.</p>
       <div class="libs">
@@ -297,7 +330,7 @@ data: こんにちは</pre>
 <section id="tools">
   <div class="wrap">
     <div class="section-head">
-      <span class="num">08 / TOOLS</span>
+      <span class="num">09 / TOOLS</span>
       <h2><span class="jp">道具</span>Tooling that speaks Japanese too</h2>
       <p>Error messages, commands and tools all use Japanese, with English aliases where it helps.</p>
     </div>
@@ -315,7 +348,7 @@ data: こんにちは</pre>
 <section id="install">
   <div class="wrap">
     <div class="section-head">
-      <span class="num">09 / INSTALL</span>
+      <span class="num">10 / INSTALL</span>
       <h2><span class="jp">導入</span>Get started</h2>
       <p>Pick whichever way you like. You need Python 3.10+ for the interpreter, Go 1.23+ for the fast tools, and clang to build binaries (on macOS, <code>xcode-select --install</code>). The API of the standard library and the built-in functions are in the <a href="https://suru.readthedocs.io/en/latest/">documentation on Read the Docs</a>.</p>
     </div>

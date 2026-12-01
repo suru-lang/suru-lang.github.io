@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勘定系 — する (suru)</title>
+<meta name="description" content="する で銀行・会計のプログラムを書く: 誤差のない十進数、自分で選ぶ端数処理、円の書き方と消費税、利息と返済表、銀行の営業日と祝日、半角カナの振込名義、検査数字、書き換えを見つけられる監査ログ。">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/finance.html">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/finance.html">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/finance.html">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="../assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="./#features">特徴</a>
+      <a href="tutorial.html">入門</a>
+      <a href="cheatsheet.html">早見表</a>
+      <a href="testing.html">試験</a>
+      <a href="finance.html" aria-current="page">勘定系</a>
+      <a href="examples.html">例</a>
+      <a href="ohanashi.html">おはなし</a>
+      <a href="playground.html">試す</a>
+      <a href="libraries.html">ライブラリ</a>
+      <a href="rclsuru.html">ROS 2</a>
+      <a href="./#install">入れ方</a>
+      <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="言語">
+      <a href="../finance.html" hreflang="en" lang="en">EN</a><span aria-current="true">日本語</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap doc">
+<aside class="toc">
+  <p>勘定系</p>
+  <ol>
+    <li><a href="#decimal">誤差のない十進数</a></li>
+    <li><a href="#rounding">端数処理は自分で選ぶ</a></li>
+    <li><a href="#yen">円と消費税</a></li>
+    <li><a href="#interest">利息と返済表</a></li>
+    <li><a href="#days">営業日と祝日</a></li>
+    <li><a href="#kana">半角カナと振込名義</a></li>
+    <li><a href="#check">検査数字</a></li>
+    <li><a href="#audit">監査ログ</a></li>
+    <li><a href="#data">JSON とデータベース</a></li>
+    <li><a href="#limits">できないことと今後</a></li>
+  </ol>
+</aside>
+
+<article class="article">
+  <span class="eyebrow">手引き</span>
+  <h1><span class="glow">する</span> で勘定系</h1>
+  <p class="lead">日本の銀行や会計のプログラムには、独特の要るものがあります。小数の誤差が入らない金額、法や契約で決まった端数処理、円の書き方と消費税、日割りの利息、銀行の休業日、振込の半角カナの名義、書き換えたら分かるログです。する の標準ライブラリはこれらを持っていて、する 自身で書いてあるので、インタプリタと2つのコンパイラが同じ答えを出します。このページの内容は する 0.15.0 以上で使えます。文法が初めてなら、先に<a href="tutorial.html">入門</a>を読んでください。</p>
+  <div class="libs">
+    <code>「十進」</code><code>「金額」</code><code>「利息」</code><code>「仮名」</code><code>「検査数字」</code><code>「監査」</code><code>「wareki/祝日」</code><code>JSON十進</code><code>DB十進</code>
+  </div>
+
+  <h2 id="decimal"><span class="n">01</span>誤差のない十進数</h2>
+  <p><code>小数</code> は double なので、0.1 をちょうどには持てません。<code>「十進」</code> を読み込んで、代わりに <code>十進</code> を使います。整数と小数点の後の桁数の組で、1.05 は <code>（105 と 2 の 十進）</code> です。文字列から作り、書いた桁は終わりの 0 も含めてそのまま残ります。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>十進.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+
+0.1 + 0.2 を 表示する
+a とは 「0.1」 を 十進にする
+b とは 「0.2」 を 十進にする
+a に b を 十進加算して 表示する
+（「1234.50」 を 十進にする） を 十進桁区切りして 表示する</pre>
+<pre class="out">0.30000000000000004
+0.3
+1,234.50</pre></div>
+  <p>足し算・引き算・掛け算はいつもちょうどです(<code>十進加算する</code>・<code>十進減算する</code>・<code>十進乗算する</code>・<code>十進合計する</code>)。比べるときは値で比べる <code>十進比較する</code>・<code>十進等価である</code> を使います。<code>=</code> は桁数も比べるので、1.5 と 1.50 は違うからです。<code>suru --点検</code> は十進数の <code>=</code> を知らせ、十進数に <code>+</code> や <code>&lt;</code> を使うと、代わりの関数を示す型のエラーになります。</p>
+
+  <h2 id="rounding"><span class="n">02</span>端数処理は自分で選ぶ</h2>
+  <p>丸めと割り算には、いつも残す桁数と丸め方を書きます。隠れた既定はなく、決まりはコードの中にあるので、監査する人が読めます。<code>d を n へ 方式 に 端数処理する</code> は小数点の後を n 桁にし、n が負なら一の位より上で丸めます。<code>a を b で n へ 方式 に 十進除算する</code> はちょうどの商を1回だけ丸めます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>端数.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+
+x とは 「2.5」 を 十進にする
+x を 0 へ 四捨五入 に 端数処理して 表示する
+x を 0 へ 五捨六入 に 端数処理して 表示する
+x を 0 へ 切捨 に 端数処理して 表示する
+x を 0 へ 切上 に 端数処理して 表示する
+x を 0 へ 『銀行丸め』 に 端数処理して 表示する
+（「-2.5」 を 十進にする） を 0 へ 四捨五入 に 端数処理して 表示する
+（「1234567」 を 十進にする） を -3 へ 切捨 に 端数処理して 表示する
+十万 とは 「100000」 を 十進にする
+十万 を （「3」 を 十進にする） で 2 へ 四捨五入 に 十進除算して 表示する</pre>
+<pre class="out">3
+2
+2
+3
+2
+-3
+1234000
+33333.33</pre></div>
+  <p>どの方式も絶対値で決めて符号を戻すので、-2.5 の四捨五入は -3 です。<code>『銀行丸め』</code>(0.5 は偶数へ)は JIS Z 8401 の丸め方です。小数のための標準の <code>四捨五入する</code> と <code>小数書式にする</code> も、表示と同じ桁で丸めます(<code>1.005 を 2 で 小数書式にする</code> は「1.01」)。</p>
+
+  <h2 id="yen"><span class="n">03</span>円と消費税</h2>
+  <p><code>「金額」</code> は、日本の書類の書き方で金額を書き、消費税を計算します。税は渡した方式で円の整数に丸めます。率は <code>標準税率</code>(10%)・<code>軽減税率</code>(8%)か、自分で作った十進数です。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>円.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「金額」 を 読み込んで 使う
+
+値段 とは 「1980」 を 十進にする
+値段 を 標準税率 で 切捨 に 税込計算して 円書式にして 表示する
+値段 を 軽減税率 で 切捨 に 税込計算して 円記号書式にして 表示する
+税込 とは 「2178」 を 十進にする
+税込 を 標準税率 で 切捨 に 内税額計算して 円書式にして 表示する
+（「-1234」 を 十進にする） を 三角書式にして 表示する
+（「12345」 を 十進にする） を 金額大字書式にして 表示する</pre>
+<pre class="out">2,178円
+¥2,138
+198円
+△1,234
+金壱萬弐阡参百四拾伍円也</pre></div>
+  <p><code>漢数字にする</code> は「一万二千三百四十五」と書き、<code>大字にする</code> は領収書や小切手で使う、画を足して書き換えられない「壱萬弐阡…」と書きます。</p>
+
+  <h2 id="interest"><span class="n">04</span>利息と返済表</h2>
+  <p><code>「利息」</code> は、日割り・月割りの利息、利子の税、複利、返済表を計算します。金額と年利は十進数(年 0.2% は <code>「0.002」 を 十進にする</code>)で、銀行と同じように、それぞれの額を1回だけ円に丸めます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>利息.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「利息」 を 読み込んで 使う
+
+元金 とは 「1000000」 を 十進にする
+年利 とは 「0.002」 を 十進にする
+元金 を 年利 で 30 へ 切捨 に 日割利息計算して 表示する
+（「15000」 を 十進にする） を 税引後利息計算して 表示する
+元金 を （「0.01」 を 十進にする） で 5 へ 切捨 に 半年複利計算して 表示する
+借入 とは 「30000000」 を 十進にする
+表 とは 借入 を （「0.015」 を 十進にする） で 420 に 元利均等返済表作成する
+（表 の 先頭） の 返済額 を 表示する
+残高 とは 「20000000」 を 十進にする
+毎月 とは 「100000」 を 十進にする
+残高 を （「0.015」 を 十進にする） で 毎月 に 返済回数計算して 表示する</pre>
+<pre class="out">164
+11953
+1051136
+91856
+（値 は 231 の 成功）</pre></div>
+  <ol>
+    <li><strong>日割り</strong>は 元金×年利×日数÷365 で、うるう年も 365 日です。日数は <code>片端日数にする</code>(片端入れ)か <code>両端日数にする</code>(両端入れ)で数えます。<code>月割利息計算する</code> は月で計算します。</li>
+    <li><strong>利子の税</strong>は <code>源泉所得税計算する</code>(所得税と復興特別所得税 15.315%)と <code>利子割計算する</code>(5%)で、どちらも円未満を切り捨てます。</li>
+    <li><strong>返済表</strong>は <code>元利均等返済表作成する</code> と <code>元金均等返済表作成する</code> で、毎月の返済額・元金分・利息分・残高を持つ <code>返済</code> の組のリストです。<code>ボーナス併用返済表作成する</code> は、元金の一部を半年ごとのボーナスで返します。</li>
+    <li><strong>繰上返済</strong>は、期間短縮型なら <code>返済回数計算する</code> で、同じ額を返し続けたときの残りの回数が分かります。返済額軽減型は、新しい残高で <code>元利均等返済額計算する</code> を使います。<code>複利計算する</code>・<code>半年複利計算する</code> は複利の元利合計です。</li>
+  </ol>
+
+  <h2 id="days"><span class="n">05</span>営業日と祝日</h2>
+  <p>振込日や支払日は、次の銀行の営業日にずらします。<a href="https://github.com/suru-lang/wareki">wareki</a> ライブラリの <code>「wareki/祝日」</code> は、1948年からの祝日をその年の法のとおりに、振替休日と、銀行の休業日(土日・祝日・12月31日・1月2日・3日)も知っています。<code>kumu 追加 github.com/suru-lang/wareki</code> で足します。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>営業日.suru</span></div>
+<pre class="suru" data-check="no">「wareki/和暦」 を 読み込んで 使う
+「wareki/祝日」 を 読み込んで 使う
+
+大晦日 とは （2026 と 12 と 31） を 西暦通日にする
+（大晦日 が 営業日である） を 表示する
+大晦日 を 翌営業日調整して 年月日にして 表示する
+（（2026 と 5 と 6） を 西暦通日にして 祝日名にする） を 表示する
+（2026 と 12 を 月末営業日にして 年月日にする） を 表示する
+年末 とは （2026 と 12 と 25） を 西暦通日にする
+（年末 を 3 で 営業日加算して 年月日にする） を 表示する</pre>
+<pre class="sh">偽
+（2027 と 1 と 4）
+振替休日
+（2026 と 12 と 30）
+（2026 と 12 と 30）</pre></div>
+  <p>ほかに <code>前営業日調整する</code>(前の営業日)、<code>修正翌営業日調整する</code>(次の営業日。月をまたぐなら前)、<code>営業日数にする</code>(2つの日の間の営業日の数)、<code>祝日一覧にする</code>(その年の祝日)があります。<code>wareki</code> コマンドでも分かります: <code>wareki -d 2026-05-06 '+%F %{祝日} %{営業日}'</code> は <code>2026-05-06 振替休日 休業日</code> です。</p>
+
+  <h2 id="kana"><span class="n">06</span>半角カナと振込名義</h2>
+  <p>全銀の振込のデータは、名義を半角カナで書きます。<code>「仮名」</code> は半角カナと全角カナ、ひらがなとカタカナを変え、名前を振込名義の形にします。法人の言葉の略語にもできます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>仮名.suru</span></div>
+<pre class="suru">「仮名」 を 読み込んで 使う
+
+「ｶﾞｲｺｸｶﾜｾ」 を 全角カナ変換して 表示する
+「やまだ　はなこ」 を 振込名義にして 表示する
+「カブシキガイシャ　サンプル」 を 略語付振込名義にして 表示する
+「サンプル　カブシキガイシャ」 を 略語付振込名義にして 表示する
+（「ﾔﾏﾀﾞ ﾊﾅｺ」 が 振込名義である） を 表示する</pre>
+<pre class="out">ガイコクカワセ
+ﾔﾏﾀﾞ ﾊﾅｺ
+ｶ)ｻﾝﾌﾟﾙ
+ｻﾝﾌﾟﾙ(ｶ
+真</pre></div>
+  <p>振込名義は半角カナ・英大文字・数字といくつかの記号だけで書き、小さいカナは大きく、<code>ー</code> は <code>-</code> にします。法人の言葉は、先頭なら <code>ｶ)</code>、末尾なら <code>(ｶ</code>、途中なら <code>(ｶ)</code> です。漢字はプログラムでカナに読めないので、読みのカナで渡します。</p>
+
+  <h2 id="check"><span class="n">07</span>検査数字</h2>
+  <p><code>「検査数字」</code> は、個人番号(マイナンバー、12桁)・法人番号(13桁)・カード番号(Luhn)・JAN コードの検査数字を計算し、調べます。番号は先頭の 0 が消えないように文字列で渡します。<code>…検査数字計算する</code> は <code>成功</code> か理由つきの <code>失敗</code> を、<code>…である</code> は真偽を返します。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>検査数字.suru</span></div>
+<pre class="suru">「検査数字」 を 読み込んで 使う
+
+（「123456789018」 が 個人番号である） を 表示する
+「000012050002」 を 法人番号検査数字計算して 表示する
+（「4111111111111111」 が Luhn番号である） を 表示する
+（「4901234567894」 が JANコードである） を 表示する</pre>
+<pre class="out">真
+（値 は 7 の 成功）
+真
+真</pre></div>
+
+  <h2 id="audit"><span class="n">08</span>監査ログ</h2>
+  <p><code>「監査」</code> は、どの行を変えても見つけられる、追記だけのログを書きます。<code>本文 を 道 へ 監査記録する</code> は、番号・時刻・前の記録のハッシュ・本文・その行の SHA-256 をタブで区切った1行を足します。<code>監査ファイル検証する</code> はファイル全体を調べ、最初に合わない記録を名指しします。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>監査.suru</span></div>
+<pre class="suru" data-check="no">「監査」 を 読み込んで 使う
+
+記録する とは 以下の手順です
+  「入金 1000円」 を 「監査.log」 へ 監査記録する
+  「出金 300円」 を 「監査.log」 へ 監査記録する
+  （「監査.log」 を 監査ファイル検証した 結果） を 表示する
+  以上です
+記録する</pre>
+<pre class="sh"><span class="p">$ </span>suru 監査.suru
+（値 は 2 の 成功）
+<span class="p">$ </span>sed -i 's/出金 300円/出金 30円/' 監査.log    # だれかが行を変える
+<span class="p">$ </span>suru 検証.suru      # 検証.suru は 監査ファイル検証する の手順だけ
+（理由 は 「2番目の記録のハッシュが合いません(この記録が変えられました)」 の 失敗）</pre></div>
+  <p>ファイルごと書き換えればハッシュも作り直せるので、最後のハッシュを別の場所(データベースや日次の報告)にも残します。<code>監査末尾ハッシュ取得する</code> で得られます。ファイルを使わない <code>監査追加する</code>・<code>監査検証する</code> は、メモリの中のリストで同じことをします。</p>
+
+  <h2 id="data"><span class="n">09</span>JSON とデータベース</h2>
+  <p>金額は、要求からデータベースまで、行って戻っても桁を保つべきです。<code>JSON十進解析する</code> は JSON の数をすべて書いたとおりの桁の十進数で読み、<code>十進</code> のフィールドは【JSON】の導出で使え、<code>JSON文字列にする</code> は桁のまま書きます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>注文.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「JSON」 を 読み込んで 使う
+
+注文 とは 番号 は 数 で 額 は 十進 の 組
+注文 は 【JSON】 を 導出する
+
+一 とは 番号 は 1 で 額 は （「1234.50」 を 十進にする） の 注文
+一 を 注文JSON化して JSON文字列にして 表示する
+本文 とは 「{"番号":2,"額":9999999999999999.99}」
+（本文 を JSON十進解析して 取出する） を 注文JSON復元して 表示する</pre>
+<pre class="out">{"番号":1,"額":1234.50}
+（値 は （番号 は 2 で 額 は 9999999999999999.99 の 注文） の 成功）</pre></div>
+  <p><a href="libraries.html">公式ライブラリ</a>も十進数を最後まで運びます。データベースの層 <a href="https://github.com/suru-lang/db">蔵</a>(db 0.3.0)には <code>DB十進にする</code> と <code>DB十進取出する</code> があり、駆動(sqlite 0.5.0、postgresql と mysql 0.3.0)は書いたとおりの桁で送り、<code>NUMERIC</code>・<code>DECIMAL</code> の列を double を通さずに読みます。O/R マッパー <a href="https://github.com/suru-lang/orm">台帳</a>(orm 0.4.0)では、【表】で導出した組の <code>十進</code> のフィールドが <code>NUMERIC(18,2)</code> や <code>DECIMAL(18,2)</code> の列になります。テンプレートの <a href="https://github.com/suru-lang/template">雛形</a>(template 0.3.0)は桁のまま書き、wareki 0.3.0 は祝日と営業日を答えます。</p>
+
+  <h2 id="limits"><span class="n">10</span>できないことと今後</h2>
+  <ol>
+    <li><strong>18 桁まで。</strong>十進数はコンパイルしたものの 64 ビットの整数(±2^62)に入るので、全部で 18 桁まで読みます。1兆円を小数4桁で持っても足り、<code>十進積除算する</code> は掛けて割る途中であふれません。長い文字列はインタプリタでも <code>失敗</code> なので、どちらも同じ答えです。</li>
+    <li><strong>小さなマイコン</strong>には組もリストもないので、金額は一番小さい単位の整数で持ちます。C の関数には、十進数を文字列か2つの整数で渡します。</li>
+    <li><strong>まだないもの:</strong> Shift_JIS と EBCDIC の変換、固定長のレコードと全銀フォーマット(別のライブラリにする予定)、HMAC でつなぐ監査ログ、銀行ごとの略語の表、十進数の <code>+</code> などの演算子です。一覧は <a href="https://github.com/suru-lang/suru/blob/main/docs/今後/勘定系.md">docs/今後/勘定系.md</a> にあります。</li>
+  </ol>
+  <div class="next">
+    <a href="https://github.com/suru-lang/suru/blob/main/README_jp.md">言語の README<span>「十進数と金額」とその後の節</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/lib/十進.suru">lib/十進.suru<span>する で書いた十進数</span></a>
+    <a href="https://github.com/suru-lang/wareki">wareki<span>祝日と銀行の営業日</span></a>
+    <a href="libraries.html">ライブラリ<span>データベース・O/R マッパー・テンプレート</span></a>
+  </div>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — コンパイラと道具は GPL-3.0-or-later、実行時ライブラリと標準ライブラリは MIT。あなたが書いたプログラムは、あなたのものです。</span>
+    <span><a href="./">トップ</a> · <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="../finance.html" lang="en">English</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>
