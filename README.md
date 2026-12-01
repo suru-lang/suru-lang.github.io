@@ -12,10 +12,11 @@ Plain HTML and CSS, no build step. GitHub Pages serves the `main` branch as it i
 | `tutorial.html` | Tutorial (English) |
 | `cheatsheet.html` | Cheat sheet: the whole language on one page (English) |
 | `testing.html` | Testing: examples, test blocks, the 試験/ folder, `kumu 試験` and CI (English) |
+| `finance.html` | Money and accounting: decimals, rounding, yen and tax, interest, business days, transfer names, check digits, audit log (English) |
 | `examples.html` | Example programs (English) |
 | `ohanashi.html` | How to use Ohanashi (ohanashi-ollama), the chat web app written in する (English) |
 | `playground.html` | Playground: write and run する in the browser (English) |
-| `ja/index.html`, `ja/tutorial.html`, `ja/cheatsheet.html`, `ja/testing.html`, `ja/examples.html`, `ja/ohanashi.html`, `ja/playground.html` | Japanese translations |
+| `ja/index.html`, `ja/tutorial.html`, `ja/cheatsheet.html`, `ja/testing.html`, `ja/finance.html`, `ja/examples.html`, `ja/ohanashi.html`, `ja/playground.html` | Japanese translations |
 | `assets/style.css` | Styles for every page |
 | `assets/icon.svg`, `assets/apple-touch-icon.png` | Favicon and home-screen icon: the mascot するぞう (Suruzou) |
 | `assets/suruzou.svg` | The mascot in the header |

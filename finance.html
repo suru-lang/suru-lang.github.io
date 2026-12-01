@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money and accounting — する (suru)</title>
+<meta name="description" content="Writing banking and accounting programs in する (suru): exact decimals, rounding you choose, yen and consumption tax, interest and loan schedules, Japanese bank business days, half-width kana transfer names, check digits and a tamper-evident audit log.">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/finance.html">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/finance.html">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/finance.html">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="./#features">Features</a>
+      <a href="tutorial.html">Tutorial</a>
+      <a href="cheatsheet.html">Cheat sheet</a>
+      <a href="testing.html">Testing</a>
+      <a href="finance.html" aria-current="page">Finance</a>
+      <a href="examples.html">Examples</a>
+      <a href="ohanashi.html">Ohanashi</a>
+      <a href="playground.html">Playground</a>
+      <a href="libraries.html">Libraries</a>
+      <a href="rclsuru.html">ROS 2</a>
+      <a href="./#install">Install</a>
+      <a href="https://suru.readthedocs.io/en/latest/">Docs</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="Language">
+      <span aria-current="true">EN</span><a href="ja/finance.html" hreflang="ja" lang="ja">日本語</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap doc">
+<aside class="toc">
+  <p>Money and accounting</p>
+  <ol>
+    <li><a href="#decimal">Exact decimals</a></li>
+    <li><a href="#rounding">Rounding you choose</a></li>
+    <li><a href="#yen">Yen and consumption tax</a></li>
+    <li><a href="#interest">Interest and loans</a></li>
+    <li><a href="#days">Business days and holidays</a></li>
+    <li><a href="#kana">Half-width kana and transfer names</a></li>
+    <li><a href="#check">Check digits</a></li>
+    <li><a href="#audit">Audit log</a></li>
+    <li><a href="#data">JSON and databases</a></li>
+    <li><a href="#limits">Limits and what is next</a></li>
+  </ol>
+</aside>
+
+<article class="article">
+  <span class="eyebrow">Guide</span>
+  <h1>Money and accounting in <span class="glow">する</span></h1>
+  <p class="lead">Banking and accounting code in Japan has its own needs: amounts that never pick up floating-point error, rounding rules written down by law or contract, yen and consumption tax, interest by the day, bank holidays, half-width kana names for bank transfers and logs that show when someone changed them. The standard library of する covers these, and it is written in する itself, so the interpreter and both compilers give the same answers. This page needs する 0.15.0 or later; read the <a href="tutorial.html">tutorial</a> first if the grammar is new to you.</p>
+  <div class="libs">
+    <code>「十進」</code><code>「金額」</code><code>「利息」</code><code>「仮名」</code><code>「検査数字」</code><code>「監査」</code><code>「wareki/祝日」</code><code>JSON十進</code><code>DB十進</code>
+  </div>
+
+  <h2 id="decimal"><span class="n">01</span>Exact decimals</h2>
+  <p>A <code>小数</code> (“float”) is a double, so it cannot hold 0.1 exactly. Load <code>「十進」</code> (“decimal”) and use <code>十進</code> instead: an integer and the number of digits after the point, so 1.05 is <code>（105 と 2 の 十進）</code>. Make one from a string; the digits you write are kept, trailing zeros too.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>decimal.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う               # 十進 = decimal
+
+0.1 + 0.2 を 表示する                     # 表示する = print
+# 十進にする = make a decimal
+a とは 「0.1」 を 十進にする
+b とは 「0.2」 を 十進にする
+# 十進加算する = add decimals
+a に b を 十進加算して 表示する
+# 十進桁区切りする = add thousands separators
+（「1234.50」 を 十進にする） を 十進桁区切りして 表示する</pre>
+<pre class="out">0.30000000000000004
+0.3
+1,234.50</pre></div>
+  <p>Addition, subtraction and multiplication are always exact: <code>十進加算する</code>, <code>十進減算する</code>, <code>十進乗算する</code> and <code>十進合計する</code> (“sum”). Compare by value with <code>十進比較する</code> and <code>十進等価である</code>, because <code>=</code> also compares the number of digits (1.5 and 1.50 are different). <code>suru --点検</code> points out <code>=</code> on decimals, and using <code>+</code> or <code>&lt;</code> on them is a type error that names the function to use instead.</p>
+
+  <h2 id="rounding"><span class="n">02</span>Rounding you choose</h2>
+  <p>Rounding and division always say how many digits to keep and how to round. There is no hidden default: the rule is in the code where an auditor can read it. <code>d を n へ 方式 に 端数処理する</code> rounds to n digits after the point; a negative n rounds above the ones place. <code>a を b で n へ 方式 に 十進除算する</code> rounds the exact quotient once.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>rounding.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+
+x とは 「2.5」 を 十進にする
+# 端数処理する = round, 四捨五入 = half away from zero
+x を 0 へ 四捨五入 に 端数処理して 表示する
+# 五捨六入 = round half down
+x を 0 へ 五捨六入 に 端数処理して 表示する
+# 切捨 = toward zero
+x を 0 へ 切捨 に 端数処理して 表示する
+# 切上 = away from zero
+x を 0 へ 切上 に 端数処理して 表示する
+# 銀行丸め = half to even (banker's rounding)
+x を 0 へ 『銀行丸め』 に 端数処理して 表示する
+（「-2.5」 を 十進にする） を 0 へ 四捨五入 に 端数処理して 表示する
+（「1234567」 を 十進にする） を -3 へ 切捨 に 端数処理して 表示する
+# 十進除算する = divide
+十万 とは 「100000」 を 十進にする  # 十万 = one hundred thousand
+十万 を （「3」 を 十進にする） で 2 へ 四捨五入 に 十進除算して 表示する</pre>
+<pre class="out">3
+2
+2
+3
+2
+-3
+1234000
+33333.33</pre></div>
+  <p>Every mode decides on the absolute value and puts the sign back, so -2.5 rounds half away from zero to -3. Half to even is the rule of JIS Z 8401. The standard library's own <code>四捨五入する</code> and <code>小数書式にする</code> for floats round the same way as what they print (<code>1.005 を 2 で 小数書式にする</code> is “1.01”).</p>
+
+  <h2 id="yen"><span class="n">03</span>Yen and consumption tax</h2>
+  <p><code>「金額」</code> (“amount of money”) writes amounts the way Japanese documents do and computes consumption tax, rounded to whole yen with the mode you give. The rates are <code>標準税率</code> (standard, 10%) and <code>軽減税率</code> (reduced, 8%), or any decimal you make.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>yen.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「金額」 を 読み込んで 使う  # 金額 = amount of money
+
+値段 とは 「1980」 を 十進にする          # 値段 = price
+# 税込計算する = add tax, 円書式にする = format as yen
+値段 を 標準税率 で 切捨 に 税込計算して 円書式にして 表示する
+# 円記号書式にする = format with ¥
+値段 を 軽減税率 で 切捨 に 税込計算して 円記号書式にして 表示する
+# 内税額計算する = tax included in a price
+税込 とは 「2178」 を 十進にする  # 税込 = price with tax
+税込 を 標準税率 で 切捨 に 内税額計算して 円書式にして 表示する
+# 三角書式にする = negative with △
+（「-1234」 を 十進にする） を 三角書式にして 表示する
+# 金額大字書式にする = formal numerals for receipts
+（「12345」 を 十進にする） を 金額大字書式にして 表示する</pre>
+<pre class="out">2,178円
+¥2,138
+198円
+△1,234
+金壱萬弐阡参百四拾伍円也</pre></div>
+  <p><code>漢数字にする</code> writes 一万二千三百四十五, and <code>大字にする</code> writes the formal numerals (壱萬弐阡…) used on receipts and checks so that nobody can add a stroke.</p>
+
+  <h2 id="interest"><span class="n">04</span>Interest and loans</h2>
+  <p><code>「利息」</code> (“interest”) computes interest by the day or month, the tax on interest, compound interest and loan schedules. Amounts and yearly rates are decimals (0.2% a year is <code>「0.002」 を 十進にする</code>), and each amount is rounded to yen once, the way banks do.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>interest.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「利息」 を 読み込んで 使う               # 利息 = interest
+
+元金 とは 「1000000」 を 十進にする      # 元金 = principal
+# 日割利息計算する = interest by the day
+年利 とは 「0.002」 を 十進にする  # 年利 = yearly rate
+元金 を 年利 で 30 へ 切捨 に 日割利息計算して 表示する
+# 税引後利息計算する = interest after tax
+（「15000」 を 十進にする） を 税引後利息計算して 表示する
+# 半年複利計算する = compound every half year
+元金 を （「0.01」 を 十進にする） で 5 へ 切捨 に 半年複利計算して 表示する
+# 元利均等返済表作成する = make a level-payment schedule
+借入 とは 「30000000」 を 十進にする  # 借入 = loan
+表 とは 借入 を （「0.015」 を 十進にする） で 420 に 元利均等返済表作成する
+# 先頭 = first, 返済額 = payment
+（表 の 先頭） の 返済額 を 表示する
+# 返済回数計算する = count the payments
+残高 とは 「20000000」 を 十進にする  # 残高 = balance
+毎月 とは 「100000」 を 十進にする  # 毎月 = every month
+残高 を （「0.015」 を 十進にする） で 毎月 に 返済回数計算して 表示する</pre>
+<pre class="out">164
+11953
+1051136
+91856
+（値 は 231 の 成功）</pre></div>
+  <ol>
+    <li><strong>Interest by the day</strong> is principal × rate × days ÷ 365, leap years included. Count the days with <code>片端日数にする</code> (one end) or <code>両端日数にする</code> (both ends); <code>月割利息計算する</code> works by the month.</li>
+    <li><strong>Tax on interest</strong>: <code>源泉所得税計算する</code> (income tax with the reconstruction surtax, 15.315%) and <code>利子割計算する</code> (local tax, 5%), both cut to whole yen.</li>
+    <li><strong>Schedules</strong>: <code>元利均等返済表作成する</code> (level payments) and <code>元金均等返済表作成する</code> (level principal) give one <code>返済</code> record a month with the payment, principal, interest and balance. <code>ボーナス併用返済表作成する</code> pays part of the loan with twice-yearly bonus payments.</li>
+    <li><strong>Prepayment</strong>: <code>返済回数計算する</code> tells how many payments are left when you keep paying the same amount (the “shorter term” kind); for the “lower payment” kind use <code>元利均等返済額計算する</code> with the new balance. <code>複利計算する</code> and <code>半年複利計算する</code> give the total with compound interest.</li>
+  </ol>
+
+  <h2 id="days"><span class="n">05</span>Business days and holidays</h2>
+  <p>Transfers and due dates move to the next bank business day. The <a href="https://github.com/suru-lang/wareki">wareki</a> library's <code>「wareki/祝日」</code> (“holidays”) knows the national holidays from 1948 under each year's law, substitute holidays and the days banks close (weekends, holidays, December 31 and January 2–3). Add it with <code>kumu 追加 github.com/suru-lang/wareki</code>.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>days.suru</span></div>
+<pre class="suru" data-check="no">「wareki/和暦」 を 読み込んで 使う
+「wareki/祝日」 を 読み込んで 使う        # 祝日 = holiday
+
+# 大晦日 = New Year's Eve, 西暦通日にする = day number of a date
+大晦日 とは （2026 と 12 と 31） を 西暦通日にする
+# 営業日である = is a business day
+（大晦日 が 営業日である） を 表示する
+# 翌営業日調整する = move to the next business day
+大晦日 を 翌営業日調整して 年月日にして 表示する
+# 祝日名にする = name of the holiday
+（（2026 と 5 と 6） を 西暦通日にして 祝日名にする） を 表示する
+# 月末営業日にする = last business day of the month
+（2026 と 12 を 月末営業日にして 年月日にする） を 表示する
+# 営業日加算する = add business days
+年末 とは （2026 と 12 と 25） を 西暦通日にする  # 年末 = year end
+（年末 を 3 で 営業日加算して 年月日にする） を 表示する</pre>
+<pre class="sh">偽
+（2027 と 1 と 4）
+振替休日
+（2026 と 12 と 30）
+（2026 と 12 と 30）</pre></div>
+  <p>There are also <code>前営業日調整する</code> (the business day before), <code>修正翌営業日調整する</code> (the next one unless it crosses into the next month), <code>営業日数にする</code> (business days between two dates) and <code>祝日一覧にする</code> (the holidays of a year). The <code>wareki</code> command answers too: <code>wareki -d 2026-05-06 '+%F %{祝日} %{営業日}'</code> prints <code>2026-05-06 振替休日 休業日</code>.</p>
+
+  <h2 id="kana"><span class="n">06</span>Half-width kana and transfer names</h2>
+  <p>Bank transfer data in Japan (the Zengin format) writes names in half-width katakana. <code>「仮名」</code> (“kana”) converts between half-width and full-width katakana and between hiragana and katakana, and makes a name into the transfer-name form, with the usual abbreviations for company types.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>kana.suru</span></div>
+<pre class="suru">「仮名」 を 読み込んで 使う               # 仮名 = kana
+
+# 全角カナ変換する = to full-width katakana
+「ｶﾞｲｺｸｶﾜｾ」 を 全角カナ変換して 表示する
+# 振込名義にする = make a transfer name
+「やまだ　はなこ」 を 振込名義にして 表示する
+# 略語付振込名義にする = with company abbreviations
+「カブシキガイシャ　サンプル」 を 略語付振込名義にして 表示する
+「サンプル　カブシキガイシャ」 を 略語付振込名義にして 表示する
+# 振込名義である = is a valid transfer name
+（「ﾔﾏﾀﾞ ﾊﾅｺ」 が 振込名義である） を 表示する</pre>
+<pre class="out">ガイコクカワセ
+ﾔﾏﾀﾞ ﾊﾅｺ
+ｶ)ｻﾝﾌﾟﾙ
+ｻﾝﾌﾟﾙ(ｶ
+真</pre></div>
+  <p>A transfer name uses only half-width kana, capital letters, digits and a few signs; small kana become large and <code>ー</code> becomes <code>-</code>. The company word becomes <code>ｶ)</code> at the start, <code>(ｶ</code> at the end and <code>(ｶ)</code> in the middle. Kanji cannot be read into kana by a program, so pass the reading.</p>
+
+  <h2 id="check"><span class="n">07</span>Check digits</h2>
+  <p><code>「検査数字」</code> (“check digit”) computes and checks the check digits of the Individual Number (My Number, 12 digits), the Corporate Number (13 digits), card numbers (Luhn) and JAN barcodes. Numbers are strings, so leading zeros stay. <code>…検査数字計算する</code> returns a <code>成功</code> (success) or a <code>失敗</code> (failure) with the reason; <code>…である</code> returns true or false.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>check.suru</span></div>
+<pre class="suru">「検査数字」 を 読み込んで 使う  # 検査数字 = check digit
+
+# 個人番号 = Individual Number
+（「123456789018」 が 個人番号である） を 表示する
+# 法人番号 = Corporate Number
+「000012050002」 を 法人番号検査数字計算して 表示する
+（「4111111111111111」 が Luhn番号である） を 表示する
+（「4901234567894」 が JANコードである） を 表示する</pre>
+<pre class="out">真
+（値 は 7 の 成功）
+真
+真</pre></div>
+
+  <h2 id="audit"><span class="n">08</span>Audit log</h2>
+  <p><code>「監査」</code> (“audit”) writes an append-only log in which a change to any line can be found. <code>本文 を 道 へ 監査記録する</code> adds one tab-separated line: the number, the time, the hash of the record before, the text and the SHA-256 of the line. <code>監査ファイル検証する</code> checks the whole file and names the first record that does not match.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>audit.suru</span></div>
+<pre class="suru" data-check="no">「監査」 を 読み込んで 使う               # 監査 = audit
+
+記録する とは 以下の手順です            # 記録する = record
+  # 監査記録する = add to the audit log
+  「入金 1000円」 を 「監査.log」 へ 監査記録する
+  「出金 300円」 を 「監査.log」 へ 監査記録する
+  # 監査ファイル検証する = check the log file
+  （「監査.log」 を 監査ファイル検証した 結果） を 表示する
+  以上です
+記録する</pre>
+<pre class="sh"><span class="p">$ </span>suru audit.suru
+（値 は 2 の 成功）
+<span class="p">$ </span>sed -i 's/出金 300円/出金 30円/' 監査.log    # someone edits a line
+<span class="p">$ </span>suru verify.suru    # verify.suru has only the 監査ファイル検証する step
+（理由 は 「2番目の記録のハッシュが合いません(この記録が変えられました)」 の 失敗）</pre></div>
+  <p>Someone who rewrites the whole file can also rewrite every hash, so keep the last hash somewhere else as well (a database or a daily report): <code>監査末尾ハッシュ取得する</code> returns it. <code>監査追加する</code> and <code>監査検証する</code> do the same on a list in memory, without a file.</p>
+
+  <h2 id="data"><span class="n">09</span>JSON and databases</h2>
+  <p>An amount should keep its digits from the request to the database and back. <code>JSON十進解析する</code> reads every JSON number as a decimal with the digits as written, a <code>十進</code> field works with the 【JSON】 derivation, and <code>JSON文字列にする</code> writes it back digit for digit.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>order.suru</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「JSON」 を 読み込んで 使う
+
+# 注文 = order, 番号 = number, 額 = amount
+注文 とは 番号 は 数 で 額 は 十進 の 組
+注文 は 【JSON】 を 導出する              # 導出する = derive
+
+一 とは 番号 は 1 で 額 は （「1234.50」 を 十進にする） の 注文
+一 を 注文JSON化して JSON文字列にして 表示する
+本文 とは 「{"番号":2,"額":9999999999999999.99}」  # 本文 = text
+（本文 を JSON十進解析して 取出する） を 注文JSON復元して 表示する</pre>
+<pre class="out">{"番号":1,"額":1234.50}
+（値 は （番号 は 2 で 額 は 9999999999999999.99 の 注文） の 成功）</pre></div>
+  <p>The <a href="libraries.html">official libraries</a> carry decimals the whole way too. The database layer <a href="https://github.com/suru-lang/db">蔵</a> (db 0.3.0) has <code>DB十進にする</code> and <code>DB十進取出する</code>, and its drivers (sqlite 0.5.0, postgresql and mysql 0.3.0) send them as written and read <code>NUMERIC</code> and <code>DECIMAL</code> columns without going through a double. In the O/R mapper <a href="https://github.com/suru-lang/orm">台帳</a> (orm 0.4.0), a <code>十進</code> field of a record derived with 【表】 becomes a <code>NUMERIC(18,2)</code> or <code>DECIMAL(18,2)</code> column. The template engine <a href="https://github.com/suru-lang/template">雛形</a> (template 0.3.0) prints them digit for digit, and wareki 0.3.0 answers holidays and business days.</p>
+
+  <h2 id="limits"><span class="n">10</span>Limits and what is next</h2>
+  <ol>
+    <li><strong>18 digits.</strong> A decimal fits in the 64-bit integer of compiled programs (±2^62), so it reads up to 18 digits in all. One trillion yen with four decimal places fits, and <code>十進積除算する</code> multiplies and divides without overflowing on the way. A longer string is a <code>失敗</code> in the interpreter too, so both give the same answer.</li>
+    <li><strong>Small microcontrollers</strong> have no records or lists, so keep amounts as integers of the smallest unit there. C functions take a decimal as a string or as its two integers.</li>
+    <li><strong>Not yet:</strong> Shift_JIS and EBCDIC conversion, fixed-length records and the Zengin transfer file format (planned as a separate library), an audit log chained with HMAC, per-bank abbreviation tables, and operators like <code>+</code> for decimals. The list is in <a href="https://github.com/suru-lang/suru/blob/main/docs/今後/勘定系.md">docs/今後/勘定系.md</a>.</li>
+  </ol>
+  <div class="next">
+    <a href="https://github.com/suru-lang/suru#readme">Language README<span>“Decimals and money” and the sections after it</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/lib/十進.suru">lib/十進.suru<span>The decimals, written in する</span></a>
+    <a href="https://github.com/suru-lang/wareki">wareki<span>Holidays and bank business days</span></a>
+    <a href="libraries.html">Libraries<span>Databases, the O/R mapper and templates</span></a>
+  </div>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — compiler and tools under GPL-3.0-or-later; runtime and standard library under MIT. Programs you write are yours.</span>
+    <span><a href="./">Home</a> · <a href="https://suru.readthedocs.io/en/latest/">Docs</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="ja/finance.html" lang="ja">日本語</a></span>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

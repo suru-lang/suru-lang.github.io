@@ -29,6 +29,7 @@
       <a href="tutorial.html">入門</a>
       <a href="cheatsheet.html">早見表</a>
       <a href="testing.html">試験</a>
+      <a href="finance.html">勘定系</a>
       <a href="examples.html">例</a>
       <a href="ohanashi.html">おはなし</a>
       <a href="playground.html">試す</a>
@@ -230,10 +231,41 @@ c を 品表示する とは 「品 」 + （c から 「番号」 を 道引数
 
 <div class="divider"></div>
 
+<section id="finance">
+  <div class="wrap split">
+    <div class="section-head">
+      <span class="num">06 / 勘定系</span>
+      <h2><span class="jp">勘定系</span>端数で驚かない金額</h2>
+      <p>銀行や会計のプログラムには、小数の誤差がない金額と、コードに書いた端数処理が要ります。標準ライブラリには、5つの端数処理を持つ誤差のない十進数(<code>「十進」</code>)、円の書き方と消費税、日割りの利息と返済表、振込の半角カナの名義、マイナンバーやカード番号の検査数字、書き換えを見つけられる監査ログがあります。銀行の休業日は <a href="https://github.com/suru-lang/wareki">wareki</a> が答え、十進数は JSON・データベース・O/R マッパーを通っても桁を保ちます。する 0.15.0 以上が要ります。</p>
+      <div class="libs">
+        <code>十進</code><code>金額</code><code>利息</code><code>仮名</code><code>検査数字</code><code>監査</code><code>wareki/祝日</code>
+      </div>
+      <p style="margin-top:16px"><a href="finance.html">する で勘定系 →</a></p>
+    </div>
+    <div class="window">
+      <div class="window-bar"><i></i><i></i><i></i><span>税.suru — 誤差のない十進数と円</span></div>
+<pre class="suru">「十進」 を 読み込んで 使う
+「金額」 を 読み込んで 使う
+
+0.1 + 0.2 を 表示する
+a とは 「0.1」 を 十進にする
+b とは 「0.2」 を 十進にする
+a に b を 十進加算して 表示する
+値段 とは 「1980」 を 十進にする
+値段 を 標準税率 で 切捨 に 税込計算して 円書式にして 表示する</pre>
+<pre class="out">0.30000000000000004
+0.3
+2,178円</pre>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
 <section id="ros2">
   <div class="wrap split">
     <div class="section-head">
-      <span class="num">06 / ROS 2</span>
+      <span class="num">07 / ROS 2</span>
       <h2><span class="jp">ロボット</span>ROS 2 のノードも する で</h2>
       <p><a href="https://github.com/suru-lang/rclsuru">rclsuru</a> は、する で ROS 2 のノードを書くためのライブラリです。トピック・サービス・アクション・パラメータ・ログ・ROS の時刻が使え、rclcpp・rclpy のノードや <code>ros2</code> の道具とそのまま話せます。ROS 2 Jazzy で確かめています。<code>kumu 追加 github.com/suru-lang/rclsuru</code> でプロジェクトに足します(する 0.11.0 以上)。API は <a href="https://rclsuru.readthedocs.io/en/latest/">Read the Docs のドキュメント</a>(英語)にあります。</p>
       <div class="libs">
@@ -267,7 +299,7 @@ data: こんにちは</pre>
 <section id="ohanashi">
   <div class="wrap split">
     <div class="section-head">
-      <span class="num">07 / おはなし</span>
+      <span class="num">08 / おはなし</span>
       <h2><span class="jp">アプリ</span>手元の LLM と、ブラウザで話す</h2>
       <p><a href="ohanashi.html">おはなし</a>(<a href="https://github.com/suru-lang/ohanashi-ollama">ohanashi-ollama</a>)は、手元の <a href="https://ollama.com/">Ollama</a> の LLM とブラウザでおしゃべりする Web アプリです。サーバーは する で約 4000 行で、1つの実行ファイルになります。会話は手元の SQLite にしまうので、外には出ません。</p>
       <div class="libs">
@@ -291,7 +323,7 @@ data: こんにちは</pre>
 <section id="tools">
   <div class="wrap">
     <div class="section-head">
-      <span class="num">08 / 道具</span>
+      <span class="num">09 / 道具</span>
       <h2><span class="jp">道具</span>道具も日本語で</h2>
       <p>エラーの文も、コマンドも、道具も日本語です(必要なところには英語の別名もあります)。</p>
     </div>
@@ -309,7 +341,7 @@ data: こんにちは</pre>
 <section id="install">
   <div class="wrap">
     <div class="section-head">
-      <span class="num">09 / 入れ方</span>
+      <span class="num">10 / 入れ方</span>
       <h2><span class="jp">導入</span>はじめる</h2>
       <p>好きな方法で入れてください。pip で入れるインタプリタには Python 3.10 以降、速い道具には Go 1.23 以降、バイナリを作るには clang が要ります(macOS なら <code>xcode-select --install</code>)。標準ライブラリの API と組み込み関数は <a href="https://suru.readthedocs.io/en/latest/">Read the Docs のドキュメント</a>(英語)にあります。</p>
     </div>
