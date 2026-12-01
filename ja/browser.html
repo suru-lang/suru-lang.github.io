@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラウザで動かす — する (suru)</title>
+<meta name="description" content="する (suru) のプログラムをブラウザで動かす方法: kumu で WebAssembly を作り、頁をモデル・更新・描画で書き、【画面】で画面を並べ、ブラウザなしで試験して、ウェブに置きます。そろばん練習アプリつき。">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/browser.html">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/browser.html">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/browser.html">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="../assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="./#features">特徴</a>
+      <a href="tutorial.html">入門</a>
+      <a href="cheatsheet.html">早見表</a>
+      <a href="testing.html">試験</a>
+      <a href="finance.html">勘定系</a>
+      <a href="browser.html" aria-current="page">ブラウザ</a>
+      <a href="examples.html">例</a>
+      <a href="ohanashi.html">おはなし</a>
+      <a href="playground.html">試す</a>
+      <a href="libraries.html">ライブラリ</a>
+      <a href="rclsuru.html">ROS 2</a>
+      <a href="./#install">入れ方</a>
+      <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="言語">
+      <a href="../browser.html" hreflang="en" lang="en">EN</a><span aria-current="true">日本語</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap doc">
+<aside class="toc">
+  <p>ブラウザで動かす</p>
+  <ol>
+    <li><a href="#idea">する で書く頁</a></li>
+    <li><a href="#setup">要るもの</a></li>
+    <li><a href="#new">新しいプロジェクト</a></li>
+    <li><a href="#app">モデル・更新・描画</a></li>
+    <li><a href="#screen">【画面】の書き方</a></li>
+    <li><a href="#time">時計・種・声</a></li>
+    <li><a href="#test">ブラウザなしで試験する</a></li>
+    <li><a href="#publish">ウェブに置く</a></li>
+    <li><a href="#limits">できないことと次の予定</a></li>
+  </ol>
+</aside>
+
+<article class="article">
+  <span class="eyebrow">手引き</span>
+  <h1><span class="glow">する</span> をブラウザで動かす</h1>
+  <p class="lead">する のプログラムを WebAssembly にして、ウェブの頁として動かせます。頁は Elm の形で、モデル・更新・描画を全部 する で書きます。画面は【画面】のまとまりに1行1部品で書きます。JavaScript を書く必要はありません。このページの内容は する 0.16.0 以上と <code>kumu</code> で使えます。文法が初めてなら、先に<a href="tutorial.html">入門</a>を読んでください。</p>
+  <div class="libs">
+    <code>「ブラウザ」</code><code>【画面】</code><code>頁アプリ作成する</code><code>kumu 新規 --対象 browser</code><code>kumu 実行</code><code>WebAssembly</code>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="../apps/soroban/">そろばん練習アプリを試す</a>
+    <a class="btn ghost" href="https://github.com/suru-lang/suru/blob/main/examples/ブラウザ/そろばん.suru">ソースを読む</a>
+  </div>
+
+  <h2 id="idea"><span class="n">01</span>する で書く頁</h2>
+  <p><a href="../apps/soroban/">そろばん練習アプリ</a>は、する で約 200 行です。押すと珠が動くそろばんを描き、見取り算の問題を作り、読み上げ算では時計に合わせて数を読み上げ、答えを採点します。珠も採点も読み上げの間合いも、全部 する のファイルの中にあり、頁はそれを読み込むだけです。</p>
+  <p>プログラムは、手元で動くプログラムと同じ LLVM の仕組みで <code>.wasm</code> のファイルになります。小さな読み込み役 <code>suru-browser.js</code> がそれを動かします。押したり時計が進んだりするたびに、更新を呼んでから描画を呼び、頁のうち変わったところだけを直します。</p>
+
+  <h2 id="setup"><span class="n">02</span>要るもの</h2>
+  <p>WebAssembly 向けのコンパイラは <a href="https://github.com/WebAssembly/wasi-sdk">wasi-sdk</a> です。お使いの計算機向けのリリース <code>wasi-sdk-25.0-…</code>(Mac は arm64-macos か x86_64-macos、Linux は x86_64-linux)を取ってきて展開し、そのフォルダを <code>WASI_SDK_PATH</code> に書きます。<code>~/wasi-sdk</code> か <code>/opt/wasi-sdk</code> に置けば、書かなくても見つけます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>端末</span></div>
+<pre class="sh"><span class="p">$ </span>tar xf wasi-sdk-25.0-x86_64-linux.tar.gz
+<span class="p">$ </span>mv wasi-sdk-25.0-x86_64-linux ~/wasi-sdk</pre></div>
+  <p>する のプロジェクトの道具 <code>kumu</code> も要ります(<a href="./#install">入れ方</a>)。</p>
+
+  <h2 id="new"><span class="n">03</span>新しいプロジェクト</h2>
+  <p><code>kumu 新規 … --対象 browser</code> で、数えるだけの小さなアプリができます。<code>kumu 実行</code> で作って、<code>http://localhost:8000/</code> で見せます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>端末</span></div>
+<pre class="sh"><span class="p">$ </span>kumu 新規 計数 --対象 browser
+<span class="p">$ </span>cd 計数
+<span class="p">$ </span>kumu 実行</pre>
+<pre class="out">「計数」0.1.0 をブラウザ向けに組みました(出力/ブラウザ/計数.wasm)
+http://localhost:8000/ を開きます(止めるには Ctrl+C)</pre></div>
+  <div class="table-scroll"><table>
+    <tr><th>ファイル</th><th>中身</th></tr>
+    <tr><td>組.suru</td><td>プロジェクトの設定。<code>対象 とは 「browser」</code> で kumu がブラウザ向けに作ります</td></tr>
+    <tr><td>本体.suru</td><td>アプリ: モデル・更新・描画</td></tr>
+    <tr><td>公開/</td><td>アプリを包む頁: <code>index.html</code> と <code>見た目.css</code>、足した画像など</td></tr>
+    <tr><td>試験/例.suru</td><td>更新と描画の試験</td></tr>
+    <tr><td>出力/ブラウザ/</td><td><code>kumu 作る</code> が作るもの: <code>.wasm</code>・<code>suru-browser.js</code>・<code>公開/</code> のファイル</td></tr>
+  </table></div>
+
+  <h2 id="app"><span class="n">04</span>モデル・更新・描画</h2>
+  <p><code>本体.suru</code> はこうなっています。モデルは数えた回数の数だけです。知らせは3つのボタンです。更新は知らせとモデルから新しいモデルを作り、描画はモデルから画面の部品を作ります。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>本体.suru</span></div>
+<pre class="suru">「ブラウザ」 を 読み込んで 使う
+
+# 知らせ: ボタンを押すと届くもの
+合図 とは 増加 か 減少 か 零化 です
+
+# 更新: 知らせとモデルから新しいモデルを作る
+合図 を 数 で 回数更新する は 数 を 返す
+増加 を n で 回数更新する とは n + 1 です
+減少 を n で 回数更新する とは n - 1 です
+零化 を n で 回数更新する とは 0 です
+
+例えば 増加 を 1 で 回数更新する は 2 です
+
+# 描画: モデルから画面の部品を作る
+数 を 回数描画する は 頁部品 の リスト を 返す
+n を 回数描画する とは 以下の【画面】です
+  見出し 「数えます」
+  文.回数 「回数: 」 + （n を 文字列化する）
+  段.操作
+    ボタン 「−1」 → 減少
+    ボタン 「+1」 → 増加
+    ボタン 「0 にする」 → 零化
+      @disabled もし n = 0 ならば 「真」 そうでなければ 「偽」
+以上です
+
+# アプリ: 始めのモデル・更新・描画
+アプリ作成する は 頁アプリ を 返す
+アプリ作成する とは 0 から 回数更新すること へ 回数描画すること より 頁アプリ作成する です
+
+以下は外部に出す関数です
+  アプリ作成する は 「app」
+以上です</pre></div>
+  <p><code>初期 から 更新 へ 描画 より 頁アプリ作成する</code> で3つをまとめ、最後のまとまりでアプリを <code>app</code> という名前で頁に渡します。更新は純粋な関数で、頁には触りません。だから、ほかの関数と同じように試験できます(<code>例えば</code> の行が試験です)。</p>
+  <p>形は <a href="libraries.html">gui-sdl3</a> の <code>アプリ実行する</code> と同じなので、同じモデルと更新で、デスクトップの窓とウェブの頁の両方を動かせます。</p>
+
+  <h2 id="screen"><span class="n">05</span>【画面】の書き方</h2>
+  <p><code>以下の【画面】です … 以上です</code> の中は、1行が1部品で、<code>札.組名 内容 → 知らせ</code> の形です。子は親より深く字下げします。</p>
+  <ul>
+    <li><b>札</b>は日本語の名前か HTML の名前です: 段(div)・見出し(h1)・小見出し(h2)・文(p)・字(span)・ボタン(button)・入力欄(input)・選択(select)・一覧(ul)・項目(li)・表(table)・リンク(a)・画像(img) など。</li>
+    <li><b>.組名</b>は CSS の class です。<code>文.回数</code> は <code>&lt;p class="回数"&gt;</code> になり、<code>公開/見た目.css</code> で見た目を決めます。</li>
+    <li><b>内容</b>は文字を作る する の式です。入力欄では値になります。</li>
+    <li><b>→ 知らせ</b>は押したときに送る知らせです。入力欄と選択では、新しい文字から知らせを作る関数を書きます。</li>
+    <li><b>@名前 式</b>を次の行に深く字下げして書くと、すぐ上の部品の属性になります。<code>disabled</code> などの真偽の属性は、値が 「偽」 なら付けません。</li>
+    <li><b>差込 式</b>は、部品のリストをそこに入れます。<code>写像する</code> で作った並びに使います。</li>
+  </ul>
+  <p>このまとまりはコンパイルのときに <code>要素作成する</code> などの普通の呼び出しに展開されるので、部品を手で組み立てることもできます。</p>
+
+  <h2 id="time"><span class="n">06</span>時計・種・声</h2>
+  <p>頁では時間や乱数がよく要りますが、更新は純粋なままにします。「ブラウザ」ライブラリは、それらを知らせとして届けます。</p>
+  <ul>
+    <li><code>アプリ を 間隔 で 刻み に 時計付けする</code>: <code>間隔</code> はモデルごとに次の刻みまでのミリ秒(0 なら刻まない)、<code>刻み</code> は時刻から知らせを作ります。</li>
+    <li><code>アプリ を 種 で 開始時付けする</code>: 頁が開いたとき、ブラウザの乱数が知らせで届きます。「乱数」の種に使います。</li>
+    <li><code>文 を 鍵 で 読上部品にする</code>: 新しい鍵で現れたとき、文を日本語の声で読み上げます。</li>
+  </ul>
+  <p>そろばんアプリは3つとも使います。種で毎回ちがう問題を作り、時計で 2.5 秒ごとに1つ数を読み、声で「願いましては」・数・「では」と言います。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>そろばん.suru(最後の部分)</span></div>
+<pre class="suru" data-check="no">そろばんアプリ作成する は 頁アプリ を 返す
+そろばんアプリ作成する とは 基 を 時計間隔にすること で 刻み に 時計付けして 種 で 開始時付けする です
+ただし 基 とは 初期練習 から 練習更新すること へ 練習描画すること より 頁アプリ作成する
+ただし 刻み とは t を 受け取って t の 時刻到来 を 返すこと
+ただし 種 とは s を 受け取って s の 種受取 を 返すこと</pre></div>
+
+  <h2 id="test"><span class="n">07</span>ブラウザなしで試験する</h2>
+  <p><code>kumu 試験</code> は、ブラウザではなく手元の計算機で試験を動かします。<code>頁文字列化する</code> は部品を JSON にするので、何が描かれるかを試験で確かめられます。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>試験/例.suru</span></div>
+<pre class="suru" data-check="no">「試験」 を 読み込んで 使う
+「ブラウザ」 を 読み込んで 使う
+「標準」 を 読み込んで 使う
+「計数/本体」 を 読み込んで 使う
+
+更新試験する は 真偽 の 動作
+更新試験する とは 以下の手順です
+  （増加 を 41 で 回数更新する） を 42 に 一致確認する
+  （零化 を 42 で 回数更新する） を 0 に 一致確認する
+  以上です
+
+描画試験する は 真偽 の 動作
+描画試験する とは 以下の手順です
+  頁 とは （3 を 回数描画する） を 頁文字列化する
+  （頁 が 「回数: 3」 を 含有である） を 確認する
+  以上です</pre></div>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>端末</span></div>
+<pre class="sh"><span class="p">$ </span>kumu 試験</pre>
+<pre class="out">✓ 本体.suru 回数更新するの例(15行)
+✓ 試験/例.suru 更新試験する
+✓ 試験/例.suru 描画試験する
+
+合格 3・不合格 0</pre></div>
+
+  <h2 id="publish"><span class="n">08</span>ウェブに置く</h2>
+  <p><code>kumu 作る</code> は、頁に要るものを全部 <code>出力/ブラウザ/</code> に置きます。そのフォルダを GitHub Pages などの静的なウェブサーバーに写すだけです。サーバーで動くものはありません。このサイトのそろばんアプリも、そのようなフォルダです。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>端末</span></div>
+<pre class="sh"><span class="p">$ </span>kumu 作る
+<span class="p">$ </span>ls 出力/ブラウザ</pre>
+<pre class="out">index.html  suru-browser.js  見た目.css  計数.wasm</pre></div>
+  <p>プロジェクトを作らずに、<code>suruc --対象 browser 計数.suru</code> で1つのファイルから <code>計数.wasm</code>・<code>suru-browser.js</code>・頁の <code>計数.html</code> を作ることもできます。頁はファイルとしてではなく、ウェブサーバー(たとえば <code>python3 -m http.server</code>)から開きます。ブラウザは <code>file://</code> からは WebAssembly を読み込まないためです。</p>
+
+  <h2 id="limits"><span class="n">09</span>できないことと次の予定</h2>
+  <ul>
+    <li>ブラウザでは、スレッド・ソケット・プロセス・シグナル・ファイルは使えません。リスト・組・文字列・「試行する」・GC は使えます。</li>
+    <li><code>.wasm</code> は約 650 KB です(圧縮して送ると約 180 KB)。</li>
+    <li>作れるのは <code>suruc</code> と <code>kumu</code> だけです。Python 版の <code>suru</code> は同じプログラムを動かして試験できますが、<code>.wasm</code> はまだ作れません。</li>
+    <li>次の予定: キー入力とフォーム、SVG の部品、<code>fetch</code> や <code>localStorage</code> などブラウザの機能を呼ぶこと。</li>
+  </ul>
+  <div class="next">
+    <a href="../apps/soroban/">そろばん練習<span>このサイトで動いているアプリ</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/examples/ブラウザ/そろばん.suru">そろばん.suru<span>そのソース、約 200 行</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/lib/ブラウザ.suru">「ブラウザ」ライブラリ<span>部品・【画面】・時計を する で書いたもの</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/README_jp.md#ブラウザで動かす">言語の README<span>ブラウザの決まりの全部</span></a>
+  </div>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — コンパイラと道具は GPL-3.0-or-later、実行時ライブラリと標準ライブラリは MIT。あなたが書いたプログラムは、あなたのものです。</span>
+    <span><a href="./">トップ</a> · <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="../browser.html" lang="en">English</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

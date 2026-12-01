@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In the browser — する (suru)</title>
+<meta name="description" content="How to run する (suru) programs in the browser: build WebAssembly with kumu, write the page as a model, an update and a draw function, lay out the screen with 【画面】, test without a browser and put it on the web. With a soroban practice app.">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/browser.html">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/browser.html">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/browser.html">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="./#features">Features</a>
+      <a href="tutorial.html">Tutorial</a>
+      <a href="cheatsheet.html">Cheat sheet</a>
+      <a href="testing.html">Testing</a>
+      <a href="finance.html">Finance</a>
+      <a href="browser.html" aria-current="page">Browser</a>
+      <a href="examples.html">Examples</a>
+      <a href="ohanashi.html">Ohanashi</a>
+      <a href="playground.html">Playground</a>
+      <a href="libraries.html">Libraries</a>
+      <a href="rclsuru.html">ROS 2</a>
+      <a href="./#install">Install</a>
+      <a href="https://suru.readthedocs.io/en/latest/">Docs</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="Language">
+      <span aria-current="true">EN</span><a href="ja/browser.html" hreflang="ja" lang="ja">日本語</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap doc">
+<aside class="toc">
+  <p>In the browser</p>
+  <ol>
+    <li><a href="#idea">Pages written in する</a></li>
+    <li><a href="#setup">What you need</a></li>
+    <li><a href="#new">A new project</a></li>
+    <li><a href="#app">Model, update, draw</a></li>
+    <li><a href="#screen">The 【画面】 block</a></li>
+    <li><a href="#time">Clock, seed and voice</a></li>
+    <li><a href="#test">Testing without a browser</a></li>
+    <li><a href="#publish">Putting it on the web</a></li>
+    <li><a href="#limits">Limits and what is next</a></li>
+  </ol>
+</aside>
+
+<article class="article">
+  <span class="eyebrow">Guide</span>
+  <h1>Running <span class="glow">する</span> in the browser</h1>
+  <p class="lead">A する program can be built into WebAssembly and run as a web page. You write the page in the style of Elm: a model, an update function and a draw function, all plain する. The screen is written in a 【画面】 (“screen”) block, one part per line. There is no JavaScript to write. This page needs する 0.16.0 or later and <code>kumu</code>; read the <a href="tutorial.html">tutorial</a> first if the grammar is new to you.</p>
+  <div class="libs">
+    <code>「ブラウザ」</code><code>【画面】</code><code>頁アプリ作成する</code><code>kumu 新規 --対象 browser</code><code>kumu 実行</code><code>WebAssembly</code>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="apps/soroban/">Try the soroban practice app</a>
+    <a class="btn ghost" href="https://github.com/suru-lang/suru/blob/main/examples/ブラウザ/そろばん.suru">Read its source</a>
+  </div>
+
+  <h2 id="idea"><span class="n">01</span>Pages written in する</h2>
+  <p>The <a href="apps/soroban/">soroban practice app</a> is about 200 lines of する. It draws an abacus whose beads move when you click them, makes mental-addition problems, reads numbers aloud on a timer for 読み上げ算 (“read-aloud addition”) and scores your answer. All of it, the beads, the scoring and the timing, is in the する file; the page only loads it.</p>
+  <p>The program is compiled by the same LLVM back end as native programs, into a <code>.wasm</code> file. A small loader, <code>suru-browser.js</code>, runs it: on every click or tick it calls your update function, then your draw function, and changes only the parts of the page that differ.</p>
+
+  <h2 id="setup"><span class="n">02</span>What you need</h2>
+  <p>The compiler for WebAssembly is <a href="https://github.com/WebAssembly/wasi-sdk">wasi-sdk</a>. Download a release <code>wasi-sdk-25.0-…</code> for your computer (arm64-macos or x86_64-macos on a Mac, x86_64-linux on Linux), unpack it, and put its folder in <code>WASI_SDK_PATH</code>. If you unpack it as <code>~/wasi-sdk</code> or <code>/opt/wasi-sdk</code>, it is found without the variable.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="sh"><span class="p">$ </span>tar xf wasi-sdk-25.0-x86_64-linux.tar.gz
+<span class="p">$ </span>mv wasi-sdk-25.0-x86_64-linux ~/wasi-sdk</pre></div>
+  <p>You also need <code>kumu</code>, the project tool of する (see <a href="./#install">Install</a>).</p>
+
+  <h2 id="new"><span class="n">03</span>A new project</h2>
+  <p><code>kumu 新規 … --対象 browser</code> (“new … for the browser”) creates a small counter app. <code>kumu 実行</code> (“run”) builds it and shows it at <code>http://localhost:8000/</code>.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="sh"><span class="p">$ </span>kumu 新規 計数 --対象 browser
+<span class="p">$ </span>cd 計数
+<span class="p">$ </span>kumu 実行</pre>
+<pre class="out">「計数」0.1.0 をブラウザ向けに組みました(出力/ブラウザ/計数.wasm)
+http://localhost:8000/ を開きます(止めるには Ctrl+C)</pre></div>
+  <div class="table-scroll"><table>
+    <tr><th>File</th><th>What it is</th></tr>
+    <tr><td>組.suru</td><td>The project; <code>対象 とは 「browser」</code> makes kumu build for the browser</td></tr>
+    <tr><td>本体.suru</td><td>The app: model, update and draw</td></tr>
+    <tr><td>公開/</td><td>The page around the app: <code>index.html</code> and <code>見た目.css</code>, and any images you add</td></tr>
+    <tr><td>試験/例.suru</td><td>Tests of the update and draw functions</td></tr>
+    <tr><td>出力/ブラウザ/</td><td>What <code>kumu 作る</code> (“build”) makes: the <code>.wasm</code>, <code>suru-browser.js</code> and the files of <code>公開/</code></td></tr>
+  </table></div>
+
+  <h2 id="app"><span class="n">04</span>Model, update, draw</h2>
+  <p>Here is <code>本体.suru</code>. The model is just a number, the count. The messages are the three buttons. The update function takes a message and the model and gives the new model; the draw function turns the model into the parts of the screen.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>本体.suru</span></div>
+<pre class="suru">「ブラウザ」 を 読み込んで 使う
+
+# The messages: the buttons send these.
+合図 とは 増加 か 減少 か 零化 です      # 増加 = up, 減少 = down, 零化 = to zero
+
+# Update: a message and the model give the new model.
+合図 を 数 で 回数更新する は 数 を 返す   # 回数更新する = update the count
+増加 を n で 回数更新する とは n + 1 です
+減少 を n で 回数更新する とは n - 1 です
+零化 を n で 回数更新する とは 0 です
+
+例えば 増加 を 1 で 回数更新する は 2 です
+
+# Draw: the model gives the parts of the screen.
+数 を 回数描画する は 頁部品 の リスト を 返す   # 回数描画する = draw the count
+n を 回数描画する とは 以下の【画面】です
+  見出し 「数えます」
+  文.回数 「回数: 」 + （n を 文字列化する）
+  段.操作
+    ボタン 「−1」 → 減少
+    ボタン 「+1」 → 増加
+    ボタン 「0 にする」 → 零化
+      @disabled もし n = 0 ならば 「真」 そうでなければ 「偽」
+以上です
+
+# The app: the first model, the update and the draw.
+アプリ作成する は 頁アプリ を 返す         # アプリ作成する = make the app
+アプリ作成する とは 0 から 回数更新すること へ 回数描画すること より 頁アプリ作成する です
+
+以下は外部に出す関数です
+  アプリ作成する は 「app」
+以上です</pre></div>
+  <p><code>初期 から 更新 へ 描画 より 頁アプリ作成する</code> (“make a page app from the first model, the update and the draw”) puts the three together, and the block at the end gives the app to the page under the name <code>app</code>. The update is a pure function: it never touches the page. That is why it can be tested like any other function (the <code>例えば</code> line is a test).</p>
+  <p>The shape is the same as <code>アプリ実行する</code> of <a href="libraries.html">gui-sdl3</a>, so the same model and update can drive a desktop window and a web page.</p>
+
+  <h2 id="screen"><span class="n">05</span>The 【画面】 block</h2>
+  <p>Inside <code>以下の【画面】です … 以上です</code>, each line is one part: <code>札.組名 内容 → 知らせ</code>. Children are indented deeper than their parent.</p>
+  <ul>
+    <li><b>札</b> (“tag”) is a Japanese name or an HTML name: 段 (div), 見出し (h1), 小見出し (h2), 文 (p), 字 (span), ボタン (button), 入力欄 (input), 選択 (select), 一覧 (ul), 項目 (li), 表 (table), リンク (a), 画像 (img) and more.</li>
+    <li><b>.組名</b> is a CSS class: <code>文.回数</code> is <code>&lt;p class="回数"&gt;</code>, styled in <code>公開/見た目.css</code>.</li>
+    <li><b>内容</b> is any する expression for the text. For an 入力欄, it is the value.</li>
+    <li><b>→ 知らせ</b> is the message sent on a click. For 入力欄 and 選択, it is a function that makes the message from the new text.</li>
+    <li><b>@名前 式</b> on the next, deeper line sets an attribute of the part above. Boolean attributes such as <code>disabled</code> are left out when the value is 「偽」.</li>
+    <li><b>差込 式</b> (“insert”) puts a list of parts there, for lists made with <code>写像する</code>.</li>
+  </ul>
+  <p>The block is expanded at compile time into ordinary calls such as <code>要素作成する</code> (“make an element”), so you can also build parts by hand.</p>
+
+  <h2 id="time"><span class="n">06</span>Clock, seed and voice</h2>
+  <p>A page often needs time or randomness, but the update stays pure. The 「ブラウザ」 library brings them in as messages:</p>
+  <ul>
+    <li><code>アプリ を 間隔 で 刻み に 時計付けする</code> (“add a clock”): <code>間隔</code> gives the milliseconds to the next tick for a model (0 for none), and <code>刻み</code> makes the message from the time.</li>
+    <li><code>アプリ を 種 で 開始時付けする</code> (“add a start”): when the page opens, a random number from the browser arrives as a message, a seed for 「乱数」.</li>
+    <li><code>文 を 鍵 で 読上部品にする</code> (“make a voice part”): the text is read aloud in Japanese when the part appears with a new key.</li>
+  </ul>
+  <p>The soroban app uses all three: the seed makes new problems each time, the clock reads one number every 2.5 seconds, and the voice says 「願いましては」, the numbers and 「では」.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>そろばん.suru (the end)</span></div>
+<pre class="suru" data-check="no">そろばんアプリ作成する は 頁アプリ を 返す
+そろばんアプリ作成する とは 基 を 時計間隔にすること で 刻み に 時計付けして 種 で 開始時付けする です
+ただし 基 とは 初期練習 から 練習更新すること へ 練習描画すること より 頁アプリ作成する
+ただし 刻み とは t を 受け取って t の 時刻到来 を 返すこと
+ただし 種 とは s を 受け取って s の 種受取 を 返すこと</pre></div>
+
+  <h2 id="test"><span class="n">07</span>Testing without a browser</h2>
+  <p><code>kumu 試験</code> runs the tests on your computer, not in the browser. <code>頁文字列化する</code> (“turn the page into a string”) turns parts into JSON, so a test can check what is drawn.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>試験/例.suru</span></div>
+<pre class="suru" data-check="no">「試験」 を 読み込んで 使う
+「ブラウザ」 を 読み込んで 使う
+「標準」 を 読み込んで 使う
+「計数/本体」 を 読み込んで 使う
+
+更新試験する は 真偽 の 動作
+更新試験する とは 以下の手順です
+  （増加 を 41 で 回数更新する） を 42 に 一致確認する
+  （零化 を 42 で 回数更新する） を 0 に 一致確認する
+  以上です
+
+描画試験する は 真偽 の 動作
+描画試験する とは 以下の手順です
+  頁 とは （3 を 回数描画する） を 頁文字列化する
+  （頁 が 「回数: 3」 を 含有である） を 確認する
+  以上です</pre></div>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="sh"><span class="p">$ </span>kumu 試験</pre>
+<pre class="out">✓ 本体.suru 回数更新するの例(15行)
+✓ 試験/例.suru 更新試験する
+✓ 試験/例.suru 描画試験する
+
+合格 3・不合格 0</pre></div>
+
+  <h2 id="publish"><span class="n">08</span>Putting it on the web</h2>
+  <p><code>kumu 作る</code> fills <code>出力/ブラウザ/</code> with everything the page needs. Copy that folder to any static web host, such as GitHub Pages; nothing runs on a server. The soroban app on this site is exactly such a folder.</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="sh"><span class="p">$ </span>kumu 作る
+<span class="p">$ </span>ls 出力/ブラウザ</pre>
+<pre class="out">index.html  suru-browser.js  見た目.css  計数.wasm</pre></div>
+  <p>Without a project, <code>suruc --対象 browser 計数.suru</code> builds one file into <code>計数.wasm</code>, <code>suru-browser.js</code> and a page <code>計数.html</code>. Open pages through a web server (for example <code>python3 -m http.server</code>), not as files, because browsers do not load WebAssembly from <code>file://</code>.</p>
+
+  <h2 id="limits"><span class="n">09</span>Limits and what is next</h2>
+  <ul>
+    <li>Threads, sockets, processes, signals and files do not work in the browser. Lists, records, strings, 「試行する」 and the GC do.</li>
+    <li>The <code>.wasm</code> is about 650 KB (about 180 KB as sent compressed).</li>
+    <li>Only <code>suruc</code> and <code>kumu</code> build it; the Python <code>suru</code> runs and tests the same program, but cannot build the <code>.wasm</code> yet.</li>
+    <li>Next: key presses and forms, SVG parts, and calling browser features such as <code>fetch</code> and <code>localStorage</code>.</li>
+  </ul>
+  <div class="next">
+    <a href="apps/soroban/">Soroban practice<span>The app, running on this site</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/examples/ブラウザ/そろばん.suru">そろばん.suru<span>Its source, about 200 lines</span></a>
+    <a href="https://github.com/suru-lang/suru/blob/main/lib/ブラウザ.suru">The 「ブラウザ」 library<span>Parts, 【画面】 and the clock, written in する</span></a>
+    <a href="https://github.com/suru-lang/suru#running-in-the-browser">Language README<span>Every rule for the browser</span></a>
+  </div>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — compiler and tools under GPL-3.0-or-later; runtime and standard library under MIT. Programs you write are yours.</span>
+    <span><a href="./">Home</a> · <a href="https://suru.readthedocs.io/en/latest/">Docs</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="ja/browser.html" lang="ja">日本語</a></span>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
