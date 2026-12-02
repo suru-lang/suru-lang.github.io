@@ -501,3 +501,11 @@ table.cheat.three td:nth-child(2) code { color: var(--cyan); }
 .shot figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
 .section-head ul { color: #b9c2df; font-size: 16.5px; padding-left: 1.2em; margin: 16px 0 0; }
 .section-head li { margin: 6px 0; }
+
+/* compile in the browser (compile.html) */
+.cp-name {
+  background: var(--panel-solid); color: var(--text); border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 8px 10px; font: inherit; font-size: 14px; width: 10em; max-width: 40vw;
+}
+.playground .cp-h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 36px 0 10px; }
+.pg-toolbar a.btn[hidden] { display: none; }

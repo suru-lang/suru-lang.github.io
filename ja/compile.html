@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラウザでコンパイル — する</title>
+<meta name="description" content="する のプログラムを、ブラウザの中だけで WebAssembly(WASI)にコンパイルして動かし、.wasm をダウンロードできます。インストールは要りません。">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/compile.html">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/compile.html">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/compile.html">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img class="brand-mark" src="../assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="./#features">特徴</a>
+      <a href="tutorial.html">入門</a>
+      <a href="cheatsheet.html">早見表</a>
+      <a href="testing.html">試験</a>
+      <a href="finance.html">勘定系</a>
+      <a href="browser.html">ブラウザ</a>
+      <a href="examples.html">例</a>
+      <a href="ohanashi/">おはなし</a>
+      <a href="playground.html">試す</a>
+      <a href="libraries.html">ライブラリ</a>
+      <a href="rclsuru.html">ROS 2</a>
+      <a href="./#install">入れ方</a>
+      <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="言語">
+      <a href="../compile.html" hreflang="en" lang="en">EN</a><span aria-current="true">日本語</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap playground">
+  <div class="pg-head">
+    <div>
+      <span class="eyebrow">ブラウザでコンパイル</span>
+      <h1>する を <span class="glow">WebAssembly に</span>する</h1>
+      <p class="lead">プログラムを書いて「コンパイルして実行」を押します。この頁が、あなたのコンピューターの中で WebAssembly の実行ファイル(WASI)にして、ここで動かし、<code>.wasm</code> をダウンロードできるようにします。コンパイラは <code>suruc</code> と同じもので、clang もこの頁の中で動きます。サーバーには何も送りません。</p>
+    </div>
+  </div>
+
+  <div class="pg-toolbar">
+    <label class="pg-select"><span>例</span>
+      <select id="pg-samples"><option value="">(あなたのプログラム)</option></select>
+    </label>
+    <label class="pg-select"><span>名前</span>
+      <input type="text" id="cp-name" class="cp-name" value="program" spellcheck="false" autocapitalize="off" aria-label="ファイルの名前">
+    </label>
+    <button type="button" class="btn primary" id="pg-run">コンパイルして実行 <kbd>Ctrl+Enter</kbd></button>
+    <button type="button" class="btn ghost" id="pg-stop" disabled>止める</button>
+    <a class="btn ghost" id="cp-download" hidden>.wasm をダウンロード</a>
+    <button type="button" class="btn ghost" id="pg-share">リンクをコピー</button>
+    <span class="pg-status" id="pg-status" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="pg-grid">
+    <div class="window pg-editor">
+      <div class="window-bar"><i></i><i></i><i></i><span>program.suru</span></div>
+      <div class="pg-code">
+        <pre class="pg-hl" id="pg-hl" aria-hidden="true"></pre>
+        <textarea id="pg-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="プログラム"></textarea>
+      </div>
+    </div>
+    <div class="pg-side">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>入力</span></div>
+        <textarea id="pg-input" class="pg-input" spellcheck="false" placeholder="入力する で読む行(1行に1つ)" aria-label="入力"></textarea>
+      </div>
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>出力</span></div>
+        <pre class="pg-output" id="pg-output" aria-live="polite"></pre>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="cp-h2">ダウンロードした .wasm を動かす</h2>
+  <p>WASI(preview 1)の実行ファイルなので、同じファイルが Windows・macOS・Linux で動きます。<a href="https://wasmtime.dev/">wasmtime</a> なら次のとおりです。</p>
+  <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="sh"><span class="p">$ </span>wasmtime run -W exceptions=y program.wasm
+<span class="p">$ </span>wasmtime run -W exceptions=y --dir . program.wasm   # このフォルダのファイルを使えるようにする</pre></div>
+  <p><code>-W exceptions=y</code> は、「試行する」とエラーに WebAssembly の例外を使うので要ります。Node.js 22 以降の <code>node:wasi</code> と、新しい形の例外に対応したブラウザ(Chrome 137・Firefox 131・Safari 18.4 以降)でも動きます。</p>
+
+  <div class="note"><b>ここで使えるもの。</b>言語そのものと標準ライブラリが使えます。<code>「時間」</code>・<code>「算術」</code>・JSON・ファイル・入力も使えます。WASI に無いもの、つまりプロセス・パイプ・シグナル・動的リンク・スレッド・通信と、C の標準ライブラリ以外の C のライブラリは使えません。準クォートと導出(<code>【JSON】 を 導出する</code> など)も、まだここではコンパイルできません。初めてコンパイルするときに、ブラウザ用の clang(<a href="https://github.com/YoWASP/clang">YoWASP Clang</a>、約 30 MB)を読み込むので十数秒かかります。その後は1回1秒ほどです。言語を試すだけなら、<a href="playground.html">試す</a>の頁のほうが早く始まります。仕組みは <a href="https://github.com/suru-lang/suru/blob/main/README_jp.md#ブラウザの中でコンパイルする">README_jp.md の「ブラウザの中でコンパイルする」</a>にあります。</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — コンパイラと道具は GPL-3.0-or-later、実行時ライブラリと標準ライブラリは MIT。あなたが書いたプログラムは、あなたのものです。</span>
+    <span><a href="./">トップ</a> · <a href="tutorial.html">入門</a> · <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="../compile.html" lang="en">English</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/compile.js"></script>
+</body>
+</html>
