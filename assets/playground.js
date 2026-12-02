@@ -194,6 +194,14 @@
     }
   });
 
+  // The same program on the page that compiles it to WebAssembly (compile.html)
+  var compileLink = $("pg-compile");
+  if (compileLink) compileLink.addEventListener("click", function () {
+    var hash = "#code=" + window.suru.encodeCode(editor.value);
+    if (input.value) hash += "&input=" + window.suru.encodeCode(input.value);
+    compileLink.href = "compile.html" + hash;
+  });
+
   // ---------- running ----------
   var worker = null, isReady = false, running = false, shown = 0, wantRun = false, hadError = false;
   var LIMIT = 200000;

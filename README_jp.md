@@ -18,7 +18,8 @@
 | `ohanashi/index.html` | する で書いたチャットの Web アプリ「おはなし」(ohanashi-ollama)でできること。画面の写真つき(英語) |
 | `ohanashi.html` | する で書いたチャットの Web アプリ「おはなし」(ohanashi-ollama)の使い方(英語) |
 | `playground.html` | プレイグラウンド: ブラウザで する を書いて動かす(英語) |
-| `ja/index.html`・`ja/tutorial.html`・`ja/cheatsheet.html`・`ja/testing.html`・`ja/finance.html`・`ja/browser.html`・`ja/examples.html`・`ja/ohanashi/index.html`・`ja/ohanashi.html`・`ja/playground.html` | 日本語の訳 |
+| `compile.html` | ブラウザでコンパイル: する を WASI の `.wasm` にして、動かし、ダウンロードする(英語) |
+| `ja/index.html`・`ja/tutorial.html`・`ja/cheatsheet.html`・`ja/testing.html`・`ja/finance.html`・`ja/browser.html`・`ja/examples.html`・`ja/ohanashi/index.html`・`ja/ohanashi.html`・`ja/playground.html`・`ja/compile.html` | 日本語の訳 |
 | `apps/soroban/` | そろばん練習アプリ: 言語のリポジトリの `examples/ブラウザ/そろばん.suru` を `suruc --対象 browser` で作った `soroban.wasm`、読み込み役 `suru-browser.js`、頁 |
 | `assets/style.css` | 全部のページの見た目 |
 | `assets/icon.svg`・`assets/apple-touch-icon.png` | ファビコンとホーム画面のアイコン: マスコットのするぞう |
@@ -27,6 +28,7 @@
 | `assets/suruzou-body.svg` | トップの最後のマスコットの全身 |
 | `assets/site.js` | `<pre class="suru">` の色分け、プレイグラウンドへの「Try it」のリンク、入門の目次 |
 | `assets/playground.js`・`assets/playground-worker.js` | プレイグラウンド: ページと、する を動かすワーカー |
+| `assets/compile.js`・`assets/compile-worker.js`・`assets/compile-run-worker.js`・`assets/compile/` | ブラウザでコンパイル: ページ、コンパイルするワーカー、動かすワーカー、コンパイラ(`suru.wasm`・`wasm_exec.js`) |
 
 英語のページが正です。英語のページを変えたら、`ja/` の日本語のページも同じように変えます。右上の言語の切り替えは、それぞれのページを相手のページにつなぎます。
 
@@ -41,6 +43,17 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 `playground.html` は、する の Python のインタプリタを [Pyodide](https://pyodide.org/) でブラウザの中の Web Worker で動かすので、止めるボタンでどのプログラムも終えられます。ワーカーは Pyodide を jsDelivr から読み、PyPI の一番新しい `suru-lang` を micropip で入れるので、する の新しい版はこのサイトを変えなくてもプレイグラウンドに届きます。サーバーでは何も動きません。
 
 C の標準ライブラリは Pyodide に入っているので、外部の「c」と「m」(算術・乱数・時間、ページの中の一時的なファイルシステムのファイル)は動きます。プロセス・スレッド・シグナル・ソケットとほかの C のライブラリは動きません。メニューの見本は `assets/playground.js` にあります。ほかのページのコードの窓には、そのプログラムをプレイグラウンドで開く「Try it」のリンクが付きます(`#code=` とプログラムの UTF-8 の base64url)。`data-check="no"` の付いたものは除きます。
+
+## ブラウザでコンパイル
+
+`compile.html` は、する のプログラムをブラウザの中で WASI の実行ファイルにします。`assets/compile/suru.wasm` は する の Go 版コンパイラを WebAssembly にしたもので、LLVM IR を作ります。WebAssembly で動く clang と wasm-ld([@yowasp/clang](https://www.npmjs.com/package/@yowasp/clang)、jsDelivr か unpkg から読みます)が、IR と実行時ライブラリを `.wasm` にします。できたものは別のワーカーで [browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim) を使って動かすので、止めるボタンで clang を捨てずに済みます。決まりは言語の README_jp.md の「ブラウザの中でコンパイルする」にあります。
+
+する の新しい版を出したら、言語のリポジトリでコンパイラを作り直して、ここに写します(Go 1.24 以降。前の Go では `wasm_exec.js` は `misc/wasm/` にあります)。
+
+```sh
+GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o ../suru-lang.github.io/assets/compile/suru.wasm ./cmd/suru-wasm
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../suru-lang.github.io/assets/compile/
+```
 
 ## アプリ
 
