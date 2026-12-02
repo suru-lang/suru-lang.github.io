@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohanashi — chat with your local LLMs, written in する</title>
+<meta name="description" content="Ohanashi (ohanashi-ollama) is a web app written in する for chatting with your local Ollama LLMs in the browser: threads, rules, coding in a sandbox, GitHub pull requests, Word and PDF output, web search, cloud models with a cost meter, and a Windows installer.">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/ohanashi/">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/ohanashi/">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/ohanashi/">
+<meta property="og:title" content="Ohanashi — chat with your local LLMs">
+<meta property="og:description" content="A web app written in する for chatting with local Ollama LLMs: coding sandbox, GitHub pull requests, documents, web search and more.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img class="brand-mark" src="../assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="../#features">Features</a>
+      <a href="../tutorial.html">Tutorial</a>
+      <a href="../cheatsheet.html">Cheat sheet</a>
+      <a href="../testing.html">Testing</a>
+      <a href="../finance.html">Finance</a>
+      <a href="../browser.html">Browser</a>
+      <a href="../examples.html">Examples</a>
+      <a href="./" aria-current="page">Ohanashi</a>
+      <a href="../playground.html">Playground</a>
+      <a href="../libraries.html">Libraries</a>
+      <a href="../rclsuru.html">ROS 2</a>
+      <a href="../typing.html">Typing</a>
+      <a href="../#install">Install</a>
+      <a href="https://suru.readthedocs.io/en/latest/">Docs</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="Language">
+      <span aria-current="true">EN</span><a href="../ja/ohanashi/" hreflang="ja" lang="ja">日本語</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="kanji-bg" aria-hidden="true">お話</div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">An app written in する</span>
+      <h1>Talk with your <span class="glow">local LLMs.</span></h1>
+      <p class="lead"><strong>Ohanashi</strong> (おはなし, “a chat”) is a web app for talking in the browser with the LLMs your own <a href="https://ollama.com/">Ollama</a> runs. Ask questions, attach PDFs, let the model write and run code in a sandbox, and have it open GitHub pull requests. Conversations stay in a SQLite file on your machine.</p>
+      <div class="cta">
+        <a class="btn primary" href="../ohanashi.html">How to use it →</a>
+        <a class="btn ghost" href="https://github.com/suru-lang/ohanashi-ollama#installing-on-windows">Windows installer</a>
+        <a class="btn ghost" href="https://github.com/suru-lang/ohanashi-ollama">View on GitHub</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <figure class="shot">
+        <div class="window">
+          <div class="window-bar"><i></i><i></i><i></i><span>localhost:8080 — おはなし</span></div>
+          <img src="../assets/ohanashi/setup.webp" alt="The Ohanashi screen: the conversation list on the left, and a setup checklist for Ollama, models, the sandbox and web search above the message box" width="1200" height="800">
+        </div>
+        <figcaption>The first screen. The setup checklist shows what is ready and how to add the rest. (The screen is in Japanese.)</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="chat">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">01 / CHAT</span>
+      <h2><span class="jp">会話</span>Conversations that stay organized</h2>
+      <p>A conversation holds the settings: model, instructions, rules and repositories. Inside it, each topic gets its own thread, so long work stays fast and focused.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="glyph">糸</span><h3>Threads and a memo</h3><p>Only the open thread is sent to the model, so it stays fast as the conversation grows. Carry decisions to the next thread in the 📒 memo, or summarize a long thread into a new one.</p></div>
+      <div class="card"><span class="glyph">律</span><h3>Rules, like CLAUDE.md</h3><p>Keep 📜 rules such as “rules for writing code” and attach them to conversations. Repositories can carry their own rules in <code>OHANASHI.md</code>, <code>AGENTS.md</code> or <code>CLAUDE.md</code>.</p></div>
+      <div class="card"><span class="glyph">記</span><h3>Memory</h3><p>🗂 Things the model should know in every conversation, such as your preferences and setup. Models that use tools remember and forget on their own when you ask.</p></div>
+      <div class="card"><span class="glyph">添</span><h3>Images, PDFs and files</h3><p>Drop, paste or pick files. Vision models read images; PDFs and text files are turned into text so every model can read them. Scanned pages can be sent as images.</p></div>
+      <div class="card"><span class="glyph">声</span><h3>Voice in, voice out</h3><p>Speak your question with 🎤 and have answers read aloud with 🔊, using the browser’s own speech features.</p></div>
+      <div class="card"><span class="glyph">尺</span><h3>Context meter</h3><p>📏 See how much of the model’s context the next message will use, and set the context length per conversation, or let it follow the model’s limit.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="coding">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">02 / CODING</span>
+      <h2><span class="jp">作る</span>A coding assistant that checks its own work</h2>
+      <p>Switch a conversation to 🛠 coding mode and the model gets coding rules, your repository’s rules and a sandbox to work in.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="glyph">砂</span><h3>Sandbox</h3><p>💻 The model writes and runs code in a Docker or Podman container, checks the result, then answers. Each conversation has its own work folder you can open on your machine.</p></div>
+      <div class="card"><span class="glyph">繋</span><h3>GitHub pull requests</h3><p>🐙 Add any repository from ⚙ as read-only or read-and-write. The model reads files, issues and PRs, writes issues, and clones, fixes, pushes a branch and opens a pull request. Your token never enters the container.</p></div>
+      <div class="card"><span class="glyph">文</span><h3>Word, PDF, Excel, PowerPoint</h3><p>“Turn this into a Word report.” “Make it slides.” The model writes Markdown and the sandbox turns it into docx, pdf, xlsx or pptx, with Japanese fonts, ready to download.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="research">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">03 / KNOWLEDGE</span>
+      <h2><span class="jp">調べる</span>Answers backed by sources</h2>
+      <p>Local models know only what they were trained on. Ohanashi gives them ways to look things up, and shows where each answer came from.</p>
+    </div>
+    <div class="grid four">
+      <div class="card"><span class="glyph">網</span><h3>Web search</h3><p>🌐 Search before answering, or let models search and read pages on their own while they plan. With Docker or Podman, a SearXNG container is set up for you.</p></div>
+      <div class="card"><span class="glyph">資</span><h3>Your documents</h3><p>📚 Put PDFs, notes and code into named collections. The model searches them with embeddings and cites file and page.</p></div>
+      <div class="card"><span class="glyph">具</span><h3>MCP tools</h3><p>🔌 Connect MCP servers over HTTP and hand their tools to the model, read-only unless you allow changes.</p></div>
+      <div class="card"><span class="glyph">帳</span><h3>Model notebook</h3><p>🧠 Ohanashi records each model’s size and abilities, researches scores for code, chat, Japanese and reasoning, and picks a good model for each new conversation.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="cloud">
+  <div class="wrap split">
+    <div class="section-head">
+      <span class="num">04 / HYBRID</span>
+      <h2><span class="jp">雲</span>Cloud plans, local hands</h2>
+      <p>Ollama alone is enough. When you want a stronger model, add an OpenAI-compatible API (OpenAI, OpenRouter, Groq and others) and pick <code>☁</code> models next to your local ones.</p>
+      <ul>
+        <li><b>Roles.</b> A cloud planner hands small, self-contained coding tasks to a local 🔧 worker with <code>delegate_task</code>, and a 🔎 reviewer checks the diff.</li>
+        <li><b>Cost meter.</b> Set prices and monthly, weekly or 5-hour limits per provider. Each answer shows its cost, and a limit stops spending or switches to a fallback model.</li>
+        <li><b>Savings.</b> See how much the local models saved compared with paying the planner’s price for the same tokens.</li>
+      </ul>
+      <p style="margin-top:16px">Nothing leaves your machine unless you pick a cloud model, and the page tells you when you do.</p>
+    </div>
+    <figure class="shot">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>⚙ — ☁ クラウドの API</span></div>
+        <img src="../assets/ohanashi/savings.webp" alt="The cloud API settings: this month's estimated savings, a breakdown by role, and a bar chart of the past 30 days" width="1200" height="570" loading="lazy">
+      </div>
+      <figcaption>This month’s savings, by role, with the last 30 days as a chart.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="private">
+  <div class="wrap split">
+    <figure class="shot">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>⚙ — 会話の設定</span></div>
+        <img src="../assets/ohanashi/settings.webp" alt="A conversation's settings: attached rules, instructions, the memo, the setup checklist, and the context meter under the message box" width="1200" height="873" loading="lazy">
+      </div>
+      <figcaption>Per-conversation settings: rules, instructions and the 📒 memo.</figcaption>
+    </figure>
+    <div class="section-head">
+      <span class="num">05 / YOURS</span>
+      <h2><span class="jp">手元</span>Runs on your machine, for your team</h2>
+      <ul>
+        <li><b>Accounts.</b> Log in with a name and password. Conversations, rules and work folders are private to each person; the first account manages the others.</li>
+        <li><b>From your phone.</b> Put <a href="https://tailscale.com/kb/1312/serve">Tailscale Serve</a> in front to open it over https from your own devices. Works at phone width and in dark mode.</li>
+        <li><b>Notifications.</b> When an answer finishes while you are elsewhere, the tab title gets ✅ and the browser can notify you.</li>
+        <li><b>Export.</b> Save a conversation or a thread as Markdown or JSON.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="start">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">06 / START</span>
+      <h2><span class="jp">始める</span>Get started</h2>
+      <p>On first start, the setup checklist finds Ollama, suggests a model that fits your GPU memory and downloads it, and helps you add the sandbox and web search.</p>
+    </div>
+    <div class="split">
+      <div class="card"><span class="glyph">窓</span><h3>Windows</h3><p>One installer, no administrator needed. It installs Ollama and, if you want the sandbox and search, Podman. Ohanashi then updates itself from new releases. See <a href="https://github.com/suru-lang/ohanashi-ollama#installing-on-windows">Installing on Windows</a>.</p></div>
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>terminal — macOS and Linux</span></div>
+<pre class="sh"><span class="p">$ </span>git clone https://github.com/suru-lang/ohanashi-ollama
+<span class="p">$ </span>cd ohanashi-ollama
+<span class="p">$ </span>kumu 実行 -- --open   # builds, runs and opens the browser</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="suru">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">07 / BUILT WITH する</span>
+      <h2><span class="jp">する</span>About 10,000 lines of Japanese</h2>
+      <p>The whole server is written in する and builds into a single executable. HTTP, WebSocket, SQLite, GitHub and Ollama each live in their own library, so you can use them in your own apps.</p>
+    </div>
+    <div class="next">
+      <a href="../ohanashi.html">How to use Ohanashi<span>Install, settings, sandbox, GitHub and more, step by step</span></a>
+      <a href="https://github.com/suru-lang/ohanashi-ollama">ohanashi-ollama<span>Source code and the full README</span></a>
+      <a href="https://github.com/suru-lang/ollama">Ollama library<span>Chat, tool calls and the model list</span></a>
+      <a href="https://github.com/suru-lang/github">GitHub library<span>Repositories, issues and pull requests</span></a>
+      <a href="https://github.com/suru-lang/http">HTTP library<span>Client, server and WebSocket</span></a>
+      <a href="https://github.com/suru-lang/sqlite">SQLite library<span>A local database</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — compiler and tools under GPL-3.0-or-later; runtime and standard library under MIT. Programs you write are yours.</span>
+    <span><a href="../">Home</a> · <a href="../tutorial.html">Tutorial</a> · <a href="https://suru.readthedocs.io/en/latest/">Docs</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="../ja/ohanashi/" lang="ja">日本語</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -15,12 +15,14 @@
 | `finance.html` | 勘定系: 十進数・端数処理・円と消費税・利息・営業日・振込名義・検査数字・監査ログ(英語) |
 | `browser.html` | ブラウザで動かす: kumu で WebAssembly・モデル/更新/描画・【画面】・試験と公開(英語) |
 | `examples.html` | 例のプログラム(英語) |
+| `ohanashi/index.html` | する で書いたチャットの Web アプリ「おはなし」(ohanashi-ollama)でできること。画面の写真つき(英語) |
 | `ohanashi.html` | する で書いたチャットの Web アプリ「おはなし」(ohanashi-ollama)の使い方(英語) |
 | `playground.html` | プレイグラウンド: ブラウザで する を書いて動かす(英語) |
-| `ja/index.html`・`ja/tutorial.html`・`ja/cheatsheet.html`・`ja/testing.html`・`ja/finance.html`・`ja/browser.html`・`ja/examples.html`・`ja/ohanashi.html`・`ja/playground.html` | 日本語の訳 |
+| `ja/index.html`・`ja/tutorial.html`・`ja/cheatsheet.html`・`ja/testing.html`・`ja/finance.html`・`ja/browser.html`・`ja/examples.html`・`ja/ohanashi/index.html`・`ja/ohanashi.html`・`ja/playground.html` | 日本語の訳 |
 | `apps/soroban/` | そろばん練習アプリ: 言語のリポジトリの `examples/ブラウザ/そろばん.suru` を `suruc --対象 browser` で作った `soroban.wasm`、読み込み役 `suru-browser.js`、頁 |
 | `assets/style.css` | 全部のページの見た目 |
 | `assets/icon.svg`・`assets/apple-touch-icon.png` | ファビコンとホーム画面のアイコン: マスコットのするぞう |
+| `assets/ohanashi/` | おはなしのページに載せる画面の写真 |
 | `assets/suruzou.svg` | 見出しのマスコット |
 | `assets/suruzou-body.svg` | トップの最後のマスコットの全身 |
 | `assets/site.js` | `<pre class="suru">` の色分け、プレイグラウンドへの「Try it」のリンク、入門の目次 |
