@@ -15,12 +15,14 @@ Plain HTML and CSS, no build step. GitHub Pages serves the `main` branch as it i
 | `finance.html` | Money and accounting: decimals, rounding, yen and tax, interest, business days, transfer names, check digits, audit log (English) |
 | `browser.html` | In the browser: WebAssembly with kumu, model/update/draw, 【画面】, testing and publishing (English) |
 | `examples.html` | Example programs (English) |
+| `ohanashi/index.html` | Ohanashi (ohanashi-ollama): what the chat web app written in する can do, with screenshots (English) |
 | `ohanashi.html` | How to use Ohanashi (ohanashi-ollama), the chat web app written in する (English) |
 | `playground.html` | Playground: write and run する in the browser (English) |
-| `ja/index.html`, `ja/tutorial.html`, `ja/cheatsheet.html`, `ja/testing.html`, `ja/finance.html`, `ja/browser.html`, `ja/examples.html`, `ja/ohanashi.html`, `ja/playground.html` | Japanese translations |
+| `ja/index.html`, `ja/tutorial.html`, `ja/cheatsheet.html`, `ja/testing.html`, `ja/finance.html`, `ja/browser.html`, `ja/examples.html`, `ja/ohanashi/index.html`, `ja/ohanashi.html`, `ja/playground.html` | Japanese translations |
 | `apps/soroban/` | The soroban practice app: `soroban.wasm` built with `suruc --対象 browser` from `examples/ブラウザ/そろばん.suru` of the language repository, its loader `suru-browser.js` and the page |
 | `assets/style.css` | Styles for every page |
 | `assets/icon.svg`, `assets/apple-touch-icon.png` | Favicon and home-screen icon: the mascot するぞう (Suruzou) |
+| `assets/ohanashi/` | Screenshots of Ohanashi for its page |
 | `assets/suruzou.svg` | The mascot in the header |
 | `assets/suruzou-body.svg` | The mascot's whole body, at the end of the landing page |
 | `assets/site.js` | Syntax highlighting for `<pre class="suru">`, the “Try it” links to the playground, and the tutorial’s table of contents |

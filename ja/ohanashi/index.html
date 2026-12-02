@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おはなし — 手元の LLM とブラウザで話す、する で書いたアプリ</title>
+<meta name="description" content="「おはなし」(ohanashi-ollama)は、する で書いた、手元の Ollama の LLM とブラウザでおしゃべりする Web アプリです。スレッド・決まり・砂場でのコーディング・GitHub の PR・Word と PDF・ウェブ検索・費用メーター付きのクラウドのモデル・Windows のインストーラーがあります。">
+<link rel="alternate" hreflang="en" href="https://suru-lang.github.io/ohanashi/">
+<link rel="alternate" hreflang="ja" href="https://suru-lang.github.io/ja/ohanashi/">
+<link rel="alternate" hreflang="x-default" href="https://suru-lang.github.io/ohanashi/">
+<meta property="og:title" content="おはなし — 手元の LLM とブラウザで話す">
+<meta property="og:description" content="する で書いた、手元の Ollama の LLM と話す Web アプリ。砂場でのコーディング、GitHub の PR、文書づくり、ウェブ検索など。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img class="brand-mark" src="../../assets/suruzou.svg" alt="" width="38" height="38">する <small>suru</small></a>
+    <nav class="nav">
+      <a href="../#features">特徴</a>
+      <a href="../tutorial.html">入門</a>
+      <a href="../cheatsheet.html">早見表</a>
+      <a href="../testing.html">試験</a>
+      <a href="../finance.html">勘定系</a>
+      <a href="../browser.html">ブラウザ</a>
+      <a href="../examples.html">例</a>
+      <a href="./" aria-current="page">おはなし</a>
+      <a href="../playground.html">試す</a>
+      <a href="../libraries.html">ライブラリ</a>
+      <a href="../rclsuru.html">ROS 2</a>
+      <a href="../#install">入れ方</a>
+      <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a>
+      <a href="https://github.com/suru-lang/suru">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="言語">
+      <a href="../../ohanashi/" hreflang="en" lang="en">EN</a><span aria-current="true">日本語</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="kanji-bg" aria-hidden="true">お話</div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">する で書いたアプリ</span>
+      <h1>手元の LLM と、<span class="glow">おはなし。</span></h1>
+      <p class="lead"><strong>おはなし</strong>は、自分のコンピューターで動く <a href="https://ollama.com/">Ollama</a> の LLM と、ブラウザでおしゃべりする Web アプリです。問いに PDF を添えたり、モデルに砂場でコードを書いて動かさせたり、GitHub に PR を作らせたりできます。会話は手元の SQLite のファイルにしまいます。</p>
+      <div class="cta">
+        <a class="btn primary" href="../ohanashi.html">使い方 →</a>
+        <a class="btn ghost" href="https://github.com/suru-lang/ohanashi-ollama/blob/main/README_jp.md#windows-に入れる">Windows のインストーラー</a>
+        <a class="btn ghost" href="https://github.com/suru-lang/ohanashi-ollama">GitHub で見る</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <figure class="shot">
+        <div class="window">
+          <div class="window-bar"><i></i><i></i><i></i><span>localhost:8080 — おはなし</span></div>
+          <img src="../../assets/ohanashi/setup.webp" alt="おはなしの画面。左に会話の一覧、入力欄の上に Ollama・モデル・砂場・ウェブ検索の「はじめる準備」" width="1200" height="800">
+        </div>
+        <figcaption>はじめの画面。「はじめる準備」が、そろったものと、足りないものの用意のしかたを出します。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="chat">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">01 / 会話</span>
+      <h2><span class="jp">会話</span>散らからない会話</h2>
+      <p>会話は、モデル・指示・決まり・リポジトリといった設定の入れ物です。その中に話題ごとのスレッドを作るので、長い作業も速く、話がそれません。</p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="glyph">糸</span><h3>スレッドとメモ</h3><p>モデルに送るのは開いているスレッドだけなので、会話が長くなっても速いままです。決めたことは「📒 メモ」で次のスレッドへ持ち越し、長いスレッドはまとめて新しいスレッドへ移せます。</p></div>
+      <div class="card"><span class="glyph">律</span><h3>決まり(CLAUDE.md のように)</h3><p>「コードを書くときの決まり」のような「📜 決まり」をしまっておき、会話に付けます。リポジトリの決まりは <code>OHANASHI.md</code>・<code>AGENTS.md</code>・<code>CLAUDE.md</code> に書けます。</p></div>
+      <div class="card"><span class="glyph">記</span><h3>記憶</h3><p>「🗂 記憶」は、好みや環境など、どの会話でもモデルに知っていてほしいことです。道具を使えるモデルは、頼めば自分で覚え、忘れます。</p></div>
+      <div class="card"><span class="glyph">添</span><h3>画像・PDF・ファイル</h3><p>落とす・貼る・選ぶで添えます。画像は画像を読めるモデルが読み、PDF と文字のファイルは文にして、どのモデルにも読ませます。スキャンしたページは画像にして送れます。</p></div>
+      <div class="card"><span class="glyph">声</span><h3>声で話す・読み上げる</h3><p>🎤 で声で問い、🔊 で答えを読み上げます。ブラウザの音声の機能を使います。</p></div>
+      <div class="card"><span class="glyph">尺</span><h3>文脈のメーター</h3><p>「📏」で、次に送る量がモデルの文脈のどれだけかを見られます。文脈の長さは会話ごとに決めるか、モデルの上限に合わせられます。</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="coding">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">02 / コーディング</span>
+      <h2><span class="jp">作る</span>自分で確かめるコーディングの助手</h2>
+      <p>会話を「🛠 コーディング」モードにすると、モデルにコーディングの決まりとリポジトリの決まりが付き、砂場で作業します。</p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="glyph">砂</span><h3>砂場</h3><p>「💻 砂場」では、モデルが Docker か Podman のコンテナの中でコードを書いて動かし、結果を確かめてから答えます。会話ごとの作業フォルダは、手元で開けます。</p></div>
+      <div class="card"><span class="glyph">繋</span><h3>GitHub の PR</h3><p>「🐙 GitHub」では、⚙ でどのリポジトリでも「読むだけ」か「読み書き」で足せます。モデルがファイル・issue・PR を読み、issue を書き、clone して直して枝を push し、PR を作ります。鍵はコンテナに渡しません。</p></div>
+      <div class="card"><span class="glyph">文</span><h3>Word・PDF・Excel・PowerPoint</h3><p>「Word の報告にまとめて」「スライドにして」と頼むと、モデルが Markdown で書き、砂場が日本語のフォントで docx・pdf・xlsx・pptx にします。答えから落とせます。</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="research">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">03 / 調べる</span>
+      <h2><span class="jp">調べる</span>出典のある答え</h2>
+      <p>手元のモデルは、学んだことしか知りません。おはなしはモデルに調べる手段を渡し、答えの出どころを示します。</p>
+    </div>
+    <div class="grid four">
+      <div class="card"><span class="glyph">網</span><h3>ウェブ検索</h3><p>「🌐 ウェブ」で調べてから答えるか、モデルが計画の途中で自分で調べてページを読みます。Docker か Podman があれば、SearXNG のコンテナを自分で用意します。</p></div>
+      <div class="card"><span class="glyph">資</span><h3>自分の資料</h3><p>「📚 資料」に PDF・メモ・コードを集めておくと、モデルが埋め込みで探し、ファイルとページを出典に書きます。</p></div>
+      <div class="card"><span class="glyph">具</span><h3>MCP の道具</h3><p>「🔌 MCP サーバー」を HTTP でつなぎ、その道具をモデルに渡します。許すまでは読むだけです。</p></div>
+      <div class="card"><span class="glyph">帳</span><h3>モデル帳</h3><p>「🧠 モデル帳」に、モデルの大きさと能力、調べた点数(コード・会話・日本語・推論)を記録し、新しい会話に合うモデルを選びます。</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="cloud">
+  <div class="wrap split">
+    <div class="section-head">
+      <span class="num">04 / ハイブリッド</span>
+      <h2><span class="jp">雲</span>考えるのはクラウド、手を動かすのは手元</h2>
+      <p>Ollama だけで動きます。強いモデルがほしいときは、OpenAI 互換の API(OpenAI・OpenRouter・Groq など)を足し、手元のモデルと並べて <code>☁</code> のモデルを選びます。</p>
+      <ul>
+        <li><b>役割。</b>クラウドの計画役が、小さく独立したコードの作業を <code>delegate_task</code> で手元の「🔧 作業役」に任せ、「🔎 確認役」が差分を確かめます。</li>
+        <li><b>費用メーター。</b>提供元ごとに値段と、月・週・5 時間の上限を決められます。答えごとに額を出し、上限に届くと止めるか、代わりのモデルに替えます。</li>
+        <li><b>節約。</b>手元のモデルが受け持った分を、計画役の値段で払った場合と比べて、どれだけ節約したかを見られます。</li>
+      </ul>
+      <p style="margin-top:16px">☁ のモデルを選ばない限り、何も機械の外へは出ません。選んだときは、画面がそう知らせます。</p>
+    </div>
+    <figure class="shot">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>⚙ — ☁ クラウドの API</span></div>
+        <img src="../../assets/ohanashi/savings.webp" alt="クラウドの API の設定。今月の節約の見積もり、役割ごとの内訳、過去 30 日の棒グラフ" width="1200" height="570" loading="lazy">
+      </div>
+      <figcaption>今月の節約と役割ごとの内訳、過去 30 日のグラフ。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="private">
+  <div class="wrap split">
+    <figure class="shot">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>⚙ — 会話の設定</span></div>
+        <img src="../../assets/ohanashi/settings.webp" alt="会話の設定。付ける決まり、指示、メモ、はじめる準備、入力欄の下の文脈のメーター" width="1200" height="873" loading="lazy">
+      </div>
+      <figcaption>会話ごとの設定: 決まり・指示・「📒 メモ」。</figcaption>
+    </figure>
+    <div class="section-head">
+      <span class="num">05 / 手元</span>
+      <h2><span class="jp">手元</span>自分の機械で、みんなで使う</h2>
+      <ul>
+        <li><b>アカウント。</b>名前と合言葉でログインします。会話・決まり・作業フォルダは人ごとに分かれ、はじめのアカウントがほかの人のアカウントを管理します。</li>
+        <li><b>スマホから。</b><a href="https://tailscale.com/kb/1312/serve">Tailscale Serve</a> を前に置くと、自分の機械から https で開けます。スマホの幅と暗い色にも合わせます。</li>
+        <li><b>通知。</b>ほかを見ている間に答えが終わると、タブの題に ✅ が付き、ブラウザの通知も出せます。</li>
+        <li><b>書き出し。</b>会話かスレッドを Markdown か JSON で落とせます。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="start">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">06 / はじめる</span>
+      <h2><span class="jp">始める</span>はじめかた</h2>
+      <p>はじめて起動すると、「はじめる準備」が Ollama を見つけ、GPU のメモリに合うモデルをすすめて取ってきて、砂場とウェブ検索の用意を案内します。</p>
+    </div>
+    <div class="split">
+      <div class="card"><span class="glyph">窓</span><h3>Windows</h3><p>インストーラー1つで、管理者は要りません。Ollama と、砂場と検索を使うなら Podman も入れます。そのあとは新しいリリースで自分を更新します。<a href="https://github.com/suru-lang/ohanashi-ollama/blob/main/README_jp.md#windows-に入れる">Windows に入れる</a>を見てください。</p></div>
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>端末 — macOS・Linux</span></div>
+<pre class="sh"><span class="p">$ </span>git clone https://github.com/suru-lang/ohanashi-ollama
+<span class="p">$ </span>cd ohanashi-ollama
+<span class="p">$ </span>kumu 実行 -- --open   # 作って動かし、ブラウザを開く</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="suru">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">07 / する で書く</span>
+      <h2><span class="jp">する</span>日本語で約 1 万行</h2>
+      <p>サーバーはすべて する で書いてあり、1つの実行ファイルになります。HTTP・WebSocket・SQLite・GitHub・Ollama は、それぞれ する のライブラリにしてあるので、自分のアプリにも使えます。</p>
+    </div>
+    <div class="next">
+      <a href="../ohanashi.html">おはなしの使い方<span>入れ方・設定・砂場・GitHub などを順に</span></a>
+      <a href="https://github.com/suru-lang/ohanashi-ollama">ohanashi-ollama<span>ソースと README のすべて</span></a>
+      <a href="https://github.com/suru-lang/ollama">Ollama のライブラリ<span>チャット・道具の呼び出し・モデルの一覧</span></a>
+      <a href="https://github.com/suru-lang/github">GitHub のライブラリ<span>リポジトリ・issue・PR</span></a>
+      <a href="https://github.com/suru-lang/http">HTTP のライブラリ<span>クライアント・サーバー・WebSocket</span></a>
+      <a href="https://github.com/suru-lang/sqlite">SQLite のライブラリ<span>手元のデータベース</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>する — コンパイラと道具は GPL-3.0-or-later、実行時ライブラリと標準ライブラリは MIT。あなたが書いたプログラムは、あなたのものです。</span>
+    <span><a href="../">トップ</a> · <a href="../tutorial.html">入門</a> · <a href="https://suru.readthedocs.io/en/latest/">ドキュメント</a> · <a href="https://github.com/suru-lang/suru">GitHub</a> · <a href="../../ohanashi/" lang="en">English</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>

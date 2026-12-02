@@ -29,7 +29,7 @@
       <a href="finance.html">勘定系</a>
       <a href="browser.html">ブラウザ</a>
       <a href="examples.html">例</a>
-      <a href="ohanashi.html" aria-current="page">おはなし</a>
+      <a href="ohanashi/" aria-current="true">おはなし</a>
       <a href="playground.html">試す</a>
       <a href="libraries.html">ライブラリ</a>
       <a href="rclsuru.html">ROS 2</a>
@@ -64,6 +64,7 @@
   <span class="eyebrow">アプリ</span>
   <h1><span class="glow">おはなし</span>の使い方</h1>
   <p class="lead">「おはなし」(<a href="https://github.com/suru-lang/ohanashi-ollama">ohanashi-ollama</a>)は、手元のコンピューターで動く <a href="https://ollama.com/">Ollama</a> の LLM と、ブラウザでおしゃべりする Web アプリです。サーバーは する で書いてあり、1つの実行ファイルになります。会話は手元の SQLite にしまうので、外には出ません。</p>
+  <p>このページは、入れ方とそれぞれの機能の使い方を順に書いています。おはなしで何ができるかを画面といっしょに見るには、<a href="ohanashi/">おはなしのページ</a>を見てください。</p>
   <div class="libs">
     <code>💬 会話とスレッド</code><code>📒 メモ</code><code>🛠 コーディングモード</code><code>🧠 モデル帳</code><code>📜 決まり</code><code>📎 画像・PDF</code><code>🌐 ウェブ</code><code>💻 砂場</code><code>📄 Word・PDF</code><code>🐙 GitHub</code><code>🔔 通知</code>
   </div>
@@ -158,7 +159,7 @@
   <div class="note"><b>メモ:</b> <code>--listen 0.0.0.0</code> で起動すると、同じネットワークのだれでも会話を読めます。Tailscale を使っているなら、Tailscale Serve で開くほうが安全です。</div>
 
   <h2 id="more"><span class="n">10</span>もっと先へ</h2>
-  <p>おはなしのサーバーは、する で約 4000 行です。HTTP・WebSocket・SQLite・GitHub・Ollama は、それぞれ する のライブラリにしてあるので、自分のアプリにも使えます。</p>
+  <p>おはなしのサーバーは、する で約 1 万行です。HTTP・WebSocket・SQLite・GitHub・Ollama は、それぞれ する のライブラリにしてあるので、自分のアプリにも使えます。</p>
   <div class="next">
     <a href="https://github.com/suru-lang/ohanashi-ollama">ohanashi-ollama<span>ソースと README のすべて</span></a>
     <a href="https://github.com/suru-lang/ollama">Ollama のライブラリ<span>チャット・道具の呼び出し・モデルの一覧</span></a>
