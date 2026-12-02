@@ -13,10 +13,12 @@ Plain HTML and CSS, no build step. GitHub Pages serves the `main` branch as it i
 | `cheatsheet.html` | Cheat sheet: the whole language on one page (English) |
 | `testing.html` | Testing: examples, test blocks, the 試験/ folder, `kumu 試験` and CI (English) |
 | `finance.html` | Money and accounting: decimals, rounding, yen and tax, interest, business days, transfer names, check digits, audit log (English) |
+| `browser.html` | In the browser: WebAssembly with kumu, model/update/draw, 【画面】, testing and publishing (English) |
 | `examples.html` | Example programs (English) |
 | `ohanashi.html` | How to use Ohanashi (ohanashi-ollama), the chat web app written in する (English) |
 | `playground.html` | Playground: write and run する in the browser (English) |
-| `ja/index.html`, `ja/tutorial.html`, `ja/cheatsheet.html`, `ja/testing.html`, `ja/finance.html`, `ja/examples.html`, `ja/ohanashi.html`, `ja/playground.html` | Japanese translations |
+| `ja/index.html`, `ja/tutorial.html`, `ja/cheatsheet.html`, `ja/testing.html`, `ja/finance.html`, `ja/browser.html`, `ja/examples.html`, `ja/ohanashi.html`, `ja/playground.html` | Japanese translations |
+| `apps/soroban/` | The soroban practice app: `soroban.wasm` built with `suruc --対象 browser` from `examples/ブラウザ/そろばん.suru` of the language repository, its loader `suru-browser.js` and the page |
 | `assets/style.css` | Styles for every page |
 | `assets/icon.svg`, `assets/apple-touch-icon.png` | Favicon and home-screen icon: the mascot するぞう (Suruzou) |
 | `assets/suruzou.svg` | The mascot in the header |
@@ -37,6 +39,16 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 `playground.html` runs the Python interpreter of する in the browser with [Pyodide](https://pyodide.org/), in a Web Worker, so the Stop button can end any program. The worker loads Pyodide from jsDelivr and installs the latest `suru-lang` from PyPI with micropip, so a new release of する reaches the playground without changing this site. Nothing runs on a server.
 
 The C standard library is part of Pyodide, so 外部の「c」 and 「m」 (算術, 乱数, 時間, files in a temporary in-page file system) work. Processes, threads, signals, sockets and other C libraries do not. The samples in the menu are in `assets/playground.js`; a code window on the other pages gets a “Try it” link that opens its program in the playground (`#code=` and the program as UTF-8 in base64url), except blocks marked `data-check="no"`.
+
+## Apps
+
+`apps/` holds pages built from する programs with WebAssembly. To rebuild the soroban app after its source changes, run in the language repository (wasi-sdk is needed, see `browser.html`):
+
+```sh
+cp examples/ブラウザ/そろばん.suru /tmp/soroban.suru
+suruc --対象 browser /tmp/soroban.suru     # makes soroban.wasm and suru-browser.js next to it
+cp /tmp/soroban.wasm /tmp/suru-browser.js ../suru-lang.github.io/apps/soroban/
+```
 
 ## Code examples
 

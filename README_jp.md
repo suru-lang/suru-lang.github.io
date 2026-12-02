@@ -13,10 +13,12 @@
 | `cheatsheet.html` | 早見表: 言語の全体を1ページに(英語) |
 | `testing.html` | 試験: 例・試験のまとまり・試験/ のフォルダ・`kumu 試験`・CI(英語) |
 | `finance.html` | 勘定系: 十進数・端数処理・円と消費税・利息・営業日・振込名義・検査数字・監査ログ(英語) |
+| `browser.html` | ブラウザで動かす: kumu で WebAssembly・モデル/更新/描画・【画面】・試験と公開(英語) |
 | `examples.html` | 例のプログラム(英語) |
 | `ohanashi.html` | する で書いたチャットの Web アプリ「おはなし」(ohanashi-ollama)の使い方(英語) |
 | `playground.html` | プレイグラウンド: ブラウザで する を書いて動かす(英語) |
-| `ja/index.html`・`ja/tutorial.html`・`ja/cheatsheet.html`・`ja/testing.html`・`ja/finance.html`・`ja/examples.html`・`ja/ohanashi.html`・`ja/playground.html` | 日本語の訳 |
+| `ja/index.html`・`ja/tutorial.html`・`ja/cheatsheet.html`・`ja/testing.html`・`ja/finance.html`・`ja/browser.html`・`ja/examples.html`・`ja/ohanashi.html`・`ja/playground.html` | 日本語の訳 |
+| `apps/soroban/` | そろばん練習アプリ: 言語のリポジトリの `examples/ブラウザ/そろばん.suru` を `suruc --対象 browser` で作った `soroban.wasm`、読み込み役 `suru-browser.js`、頁 |
 | `assets/style.css` | 全部のページの見た目 |
 | `assets/icon.svg`・`assets/apple-touch-icon.png` | ファビコンとホーム画面のアイコン: マスコットのするぞう |
 | `assets/suruzou.svg` | 見出しのマスコット |
@@ -37,6 +39,16 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 `playground.html` は、する の Python のインタプリタを [Pyodide](https://pyodide.org/) でブラウザの中の Web Worker で動かすので、止めるボタンでどのプログラムも終えられます。ワーカーは Pyodide を jsDelivr から読み、PyPI の一番新しい `suru-lang` を micropip で入れるので、する の新しい版はこのサイトを変えなくてもプレイグラウンドに届きます。サーバーでは何も動きません。
 
 C の標準ライブラリは Pyodide に入っているので、外部の「c」と「m」(算術・乱数・時間、ページの中の一時的なファイルシステムのファイル)は動きます。プロセス・スレッド・シグナル・ソケットとほかの C のライブラリは動きません。メニューの見本は `assets/playground.js` にあります。ほかのページのコードの窓には、そのプログラムをプレイグラウンドで開く「Try it」のリンクが付きます(`#code=` とプログラムの UTF-8 の base64url)。`data-check="no"` の付いたものは除きます。
+
+## アプリ
+
+`apps/` には、する のプログラムを WebAssembly にした頁を置きます。そろばんアプリのソースが変わったら、言語のリポジトリで次のように作り直します(wasi-sdk が要ります。`browser.html` を見てください)。
+
+```sh
+cp examples/ブラウザ/そろばん.suru /tmp/soroban.suru
+suruc --対象 browser /tmp/soroban.suru     # 隣に soroban.wasm と suru-browser.js を作る
+cp /tmp/soroban.wasm /tmp/suru-browser.js ../suru-lang.github.io/apps/soroban/
+```
 
 ## コードの例
 
