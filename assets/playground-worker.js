@@ -27,10 +27,18 @@ async function init() {
     // On wasm32 a C long and size_t are 32 bits, so する's 64-bit 数 is passed as a C long.
     "import ctypes\n" +
     "_self = ctypes.CDLL(None, use_errno=True)\n" +
-    "suru._FFI_LIBS.setdefault('c', _self)\n" +
-    "suru._FFI_LIBS.setdefault('m', _self)\n" +
-    "_ctype = suru._ffi_ctype\n" +
-    "suru._ffi_ctype = lambda t: ctypes.c_long if t == 'i64' else _ctype(t)\n"
+    // From 0.17 the code is in suru_lang (suru.py only re-exports it), so the function is changed where it lives.
+    "try:\n" +
+    "    import suru_lang.builtins.ffi as _ffi\n" +
+    "except ImportError:\n" +
+    "    _ffi = suru\n" +
+    "_libs = getattr(_ffi, 'FFI_LIBS', None)\n" +
+    "if _libs is None:\n" +
+    "    _libs = _ffi._FFI_LIBS\n" +
+    "_libs.setdefault('c', _self)\n" +
+    "_libs.setdefault('m', _self)\n" +
+    "_ctype = _ffi._ffi_ctype\n" +
+    "_ffi._ffi_ctype = lambda t, *rest: ctypes.c_long if t == 'i64' else _ctype(t, *rest)\n"
   );
   return py.runPython("suru.__version__");
 }
